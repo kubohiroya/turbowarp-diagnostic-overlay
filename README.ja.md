@@ -40,13 +40,13 @@ rendererは外部のSVGやHTMLを受け付けず、入力文字列をすべてXM
 npmから導入する場合は、レビュー済みのversionを固定します。
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-diagnostic-overlay@0.11.3
+pnpm add --save-exact @kubohiroya/turbowarp-diagnostic-overlay@0.11.4
 ```
 
 standaloneの拡張機能は、version固定の次のCDN URLからも取得できます。
 
 ```text
-https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.3/dist/diagnostic-overlay.js
+https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.4/dist/diagnostic-overlay.js
 ```
 
 機械可読なblock API manifestは、ビルド時に`src/block-definitions.json`から生成します。利用側は
@@ -54,7 +54,7 @@ https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.3/dis
 検証できます。
 
 ```text
-https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.3/dist/extension-manifest.json
+https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.4/dist/extension-manifest.json
 ```
 
 ## 診断JSON

@@ -2,6 +2,12 @@
 
 このプロジェクトの注目すべき変更を記録します。形式は[Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)に基づき、[Semantic Versioning](https://semver.org/lang/ja/)に従います。
 
+## [0.11.4] - 2026-12-14
+
+### Changed
+
+- README と README.ja.md の冒頭に、機能を示す図版を掲げた（kubohiroya/turbowarp-plus-packages#204）。コードの変更はない。切り戻しは `@kubohiroya/turbowarp-diagnostic-overlay@0.11.3` に固定。
+
 ## [0.11.3] - 2026-12-14
 
 ### Changed
