@@ -124,6 +124,24 @@ const svg = renderDiagnosticSvg({
 完全な契約は[日本語仕様](docs/ja/specification.md)または[English specification](docs/specification.md)を
 参照してください。
 
+### オプション・検証・独自のhost
+
+`createDiagnosticOverlayComposition(Scratch, {host, svg})` は2つの任意設定を受け取ります。`renderDiagnosticSvg(diagnostic, options)` も同じ `svg` オブジェクトを受け取ります。
+
+| オプション | 既定値 | 受け付ける範囲 |
+|---|---|---|
+| `svg.width` | 480（composition経由ではステージの幅） | 160〜4096 |
+| `svg.height` | 360（composition経由ではステージの高さ） | 120〜4096 |
+| `svg.maxMessageLines` | 3 | 1〜12 |
+| `svg.maxDetailLines` | 4 | 1〜20 |
+| `svg.maxExcerptLines` | 4 | 1〜20 |
+
+値は丸めたうえで範囲内に収めます。有限でない値は既定値になります。
+
+`host` はDOMのoverlayの代わりになります。`DiagnosticOverlayHost`（`showSvg(svg, accessibleText)`・`clear()`・`isVisible()`・`dispose()`）を実装してください。返る `controller` には、`show(diagnostic)`（描画・表示してSVGを返す）、`render(diagnostic)`（表示せずSVGだけ返す）、`clear()`、`isVisible()`、`lastDiagnosticJson()`、`dispose()` があります。既定の `BrowserStageOverlayHost` は、要素に `data-turbowarp-diagnostic-overlay`・`role="alert"`・`aria-live="assertive"` を付けます。
+
+`parseDiagnosticJson(text)` と `normalizeDiagnostic(value)` は、凍結した正規化済みの診断を返します。不正なときは `DiagnosticValidationError` を投げ、`path` に項目（例: `$.source.line`）が入ります。`severity` はtrimされ、大文字小文字を区別しないので `"Error"` も受け付けます。文字列の項目はtrimされ、上限はJSON全体が65536文字、`code` が256、`message` が16384、`detail` と `source.excerpt` が32768、`source.name` が2048です。`accessibleDiagnosticText(diagnostic)` は `aria-label` に使う文字列を返し、`DIAGNOSTIC_SEVERITIES` は4つのseverityを並べたものです。
+
 ## 開発
 
 Node.js 24以降とCorepackを使います。

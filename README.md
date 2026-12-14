@@ -182,6 +182,24 @@ extension or overlay controller is needed.
 See the [English specification](docs/specification.md) or
 [Japanese specification](docs/ja/specification.md) for the complete contract.
 
+### Options, validation and custom hosts
+
+`createDiagnosticOverlayComposition(Scratch, {host, svg})` takes two optional settings, and `renderDiagnosticSvg(diagnostic, options)` takes the same `svg` object:
+
+| Option | Default | Accepted range |
+|---|---|---|
+| `svg.width` | 480 (the stage width when composed) | 160-4096 |
+| `svg.height` | 360 (the stage height when composed) | 120-4096 |
+| `svg.maxMessageLines` | 3 | 1-12 |
+| `svg.maxDetailLines` | 4 | 1-20 |
+| `svg.maxExcerptLines` | 4 | 1-20 |
+
+Values are rounded and clamped to the range; a value that is not finite falls back to the default.
+
+`host` replaces the DOM overlay. It implements `DiagnosticOverlayHost`: `showSvg(svg, accessibleText)`, `clear()`, `isVisible()` and `dispose()`. The returned `controller` offers `show(diagnostic)` (renders, displays and returns the SVG), `render(diagnostic)` (returns the SVG without displaying it), `clear()`, `isVisible()`, `lastDiagnosticJson()` and `dispose()`. The default `BrowserStageOverlayHost` marks its element with `data-turbowarp-diagnostic-overlay`, `role="alert"` and `aria-live="assertive"`.
+
+`parseDiagnosticJson(text)` and `normalizeDiagnostic(value)` return the frozen normalized diagnostic, or throw `DiagnosticValidationError` whose `path` names the field (for example `$.source.line`). `severity` is trimmed and case-insensitive, so `"Error"` is accepted. Text fields are trimmed, and the limits are 65536 characters for the JSON, 256 for `code`, 16384 for `message`, 32768 for `detail` and `source.excerpt`, and 2048 for `source.name`. `accessibleDiagnosticText(diagnostic)` returns the text used for `aria-label`, and `DIAGNOSTIC_SEVERITIES` lists the four severities.
+
 ## Development
 
 Use Node.js 24 or later with Corepack.
