@@ -6,13 +6,30 @@
     <meta name="description" content="構造化診断を安全なSVGに変換してTurboWarpステージへ表示するDiagnostic Overlayの利用ガイド。">
     <title>Diagnostic Overlay — 利用ガイド</title>
     <link rel="canonical" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/ja/">
-    <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/">
-    <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/ja/">
     <link rel="alternate" hreflang="x-default" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/">
     <link rel="stylesheet" href="../assets/site.css">
-  </head>
+    <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/">
+  <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/ja/">
+  <link rel="stylesheet" href="../assets/package-overview.css">
+</head>
   <body>
     <a class="skip-link" href="#main">ガイド本文へ移動</a>
+<section class="package-overview" data-package-overview aria-labelledby="overview-purpose">
+  <div class="overview-panel">
+    <p class="overview-name">Diagnostic Overlay</p>
+    <h2 class="overview-purpose" id="overview-purpose">警告をステージに表示</h2>
+    <div class="overview-example" role="img" aria-label="診断コードとメッセージをステージに重ねます。サンプルではスペースキーで警告を消せます。">
+      <span class="overview-value">警告</span>
+      <span aria-hidden="true">→</span>
+      <span class="overview-value overview-result">⚠</span>
+    </div>
+  </div>
+</section>
+<div class="package-overview-guide">
+  <p>診断コードとメッセージをステージに重ねます。サンプルではスペースキーで警告を消せます。</p>
+  <p><a href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-diagnostic-overlay%2Fsamples%2Fshow-and-clear-diagnostic.sb3">エディターで試す</a> · <a href="https://github.com/kubohiroya/turbowarp-diagnostic-overlay/blob/main/README.ja.md">使い方と利用条件</a></p>
+</div>
+
     <header class="app-bar">
       <div class="app-bar-inner">
         <a class="app-bar-brand" href="./" aria-label="Diagnostic Overlayガイドの先頭">
@@ -73,7 +90,6 @@ controller.show({severity: 'error', code: 'APP001', message: '入力を確認し
     <footer>TurboWarp-Diagnostic-Overlay · MPL-2.0 · <a href="https://github.com/kubohiroya/turbowarp-diagnostic-overlay/releases/tag/v0.2.0">Release v0.2.0</a></footer>
   <!-- The shared TurboWarp Plus header. It inserts itself at the top of the
        page in a shadow root, so it cannot disturb the styles below. -->
-  <script type="module"
-          src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-plus-site-header@0.2.1/dist/auto.js"></script>
   </body>
 </html>

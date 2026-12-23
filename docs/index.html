@@ -6,8 +6,6 @@
     <meta name="description" content="Guide for rendering structured diagnostics as safe SVG overlays in TurboWarp.">
     <title>Diagnostic Overlay — Guide</title>
     <link rel="canonical" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/">
-    <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/">
-    <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/ja/">
     <link rel="alternate" hreflang="x-default" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/">
     <link rel="stylesheet" href="./assets/site.css">
   <style id="block-reference-style">
@@ -19,9 +17,28 @@
 #extension-block-reference code{white-space:pre-wrap}
 #extension-block-reference a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 </style>
+  <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/">
+  <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-diagnostic-overlay/ja/">
+  <link rel="stylesheet" href="./assets/package-overview.css">
 </head>
   <body>
     <a class="skip-link" href="#main">Skip to the guide</a>
+<section class="package-overview" data-package-overview aria-labelledby="overview-purpose">
+  <div class="overview-panel">
+    <p class="overview-name">Diagnostic Overlay</p>
+    <h2 class="overview-purpose" id="overview-purpose">Show stage warnings.</h2>
+    <div class="overview-example" role="img" aria-label="Draw a warning with its diagnostic code over the stage. Press Space in the sample to clear it.">
+      <span class="overview-value">Alert</span>
+      <span aria-hidden="true">→</span>
+      <span class="overview-value overview-result">⚠</span>
+    </div>
+  </div>
+</section>
+<div class="package-overview-guide">
+  <p>Draw a warning with its diagnostic code over the stage. Press Space in the sample to clear it.</p>
+  <p><a href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-diagnostic-overlay%2Fsamples%2Fshow-and-clear-diagnostic.sb3">Try in the editor</a> · <a href="https://github.com/kubohiroya/turbowarp-diagnostic-overlay/blob/main/README.md">Usage and requirements</a></p>
+</div>
+
     <header class="app-bar">
       <div class="app-bar-inner">
         <a class="app-bar-brand" href="./" aria-label="Diagnostic Overlay guide home">
@@ -96,7 +113,6 @@ controller.show({severity: 'error', code: 'APP001', message: 'Check the input.'}
 <!-- END COMPLETE BLOCK REFERENCE -->
 <!-- The shared TurboWarp Plus header. It inserts itself at the top of the
      page in a shadow root, so it cannot disturb the styles below. -->
-<script type="module"
-        src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-plus-site-header@0.2.1/dist/auto.js"></script>
 </body>
 </html>
