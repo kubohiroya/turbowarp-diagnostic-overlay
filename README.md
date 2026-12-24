@@ -18,9 +18,9 @@ the Composition API, safety, and lifecycle behavior.
 
 ## Runnable sample
 
-[**Open the demo in TurboWarp Editor**](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-diagnostic-overlay%2Fsamples%2Fshow-and-clear-diagnostic.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-diagnostic-overlay/samples/show-and-clear-diagnostic.sb3)
+[**Open the demo in TurboWarp Plus Editor**](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-diagnostic-overlay%2Fsamples%2Fshow-and-clear-diagnostic.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-diagnostic-overlay/samples/show-and-clear-diagnostic.sb3)
 
-Select **Run without sandbox**, then **Allow**, and click the green flag.
+Click the green flag.
 A DEMO001 warning is visible. Press Space to clear it.
 
 Editable sources and expected results: [`samples/README.md`](samples/README.md).
