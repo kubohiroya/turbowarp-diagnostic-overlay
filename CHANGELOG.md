@@ -2,6 +2,12 @@
 
 このプロジェクトの注目すべき変更を記録します。形式は[Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)に基づき、[Semantic Versioning](https://semver.org/lang/ja/)に従います。
 
+## [0.11.5] - 2026-12-30
+
+### Added
+
+- エディターが作品の拡張の版を更新するときに照合する `dist/extension-package.json` を配布物に追加。API と実行時の動作は変わらない。切り戻しは `@kubohiroya/turbowarp-diagnostic-overlay@0.11.4` に固定。
+
 ## [0.11.4] - 2026-12-14
 
 ### Changed
