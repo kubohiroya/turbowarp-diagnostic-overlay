@@ -40,13 +40,13 @@ rendererは外部のSVGやHTMLを受け付けず、入力文字列をすべてXM
 npmから導入する場合は、レビュー済みのversionを固定します。
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-diagnostic-overlay@0.11.4
+pnpm add --save-exact @kubohiroya/turbowarp-diagnostic-overlay@0.11.5
 ```
 
 standaloneの拡張機能は、version固定の次のCDN URLからも取得できます。
 
 ```text
-https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.4/dist/diagnostic-overlay.js
+https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.5/dist/diagnostic-overlay.js
 ```
 
 機械可読なblock API manifestは、ビルド時に`src/block-definitions.json`から生成します。利用側は
@@ -54,7 +54,7 @@ https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.4/dis
 検証できます。
 
 ```text
-https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.4/dist/extension-manifest.json
+https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.5/dist/extension-manifest.json
 ```
 
 ## 診断JSON
@@ -164,9 +164,9 @@ commitしてあります。block定義を変更したら`pnpm run docs`を実行
 ## リリース
 
 `package.json`、このREADME、公開ガイド、`CHANGELOG.md`の固定versionは、リリースのPRごとに揃えて
-ください。`main`でCIとPagesのデプロイが成功したら、そのmerge commitに`v<version>`タグを作成します。
-タグをpushするとGitHub Releaseとstandalone拡張機能の成果物が作られます。同じversionをnpmへ
-ちょうど1回公開します。利用側は直前のversionを固定することで切り戻せます。
+ください。npmにまだ無いversionが`main`へmergeされると、release workflowが検査のあと、そのmerge commitに
+`v<version>`タグを付け、GitHub Releaseとstandalone拡張機能の成果物を作り、npmへ公開します。
+versionを変えないmergeでは何も公開しません。利用側は直前のversionを固定することで切り戻せます。
 
 ## ライセンス
 

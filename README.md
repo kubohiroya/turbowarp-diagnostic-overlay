@@ -43,13 +43,13 @@ TurboWarp Desktop and allow it to **run without the sandbox**.
 When installing from npm, pin the reviewed version:
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-diagnostic-overlay@0.11.4
+pnpm add --save-exact @kubohiroya/turbowarp-diagnostic-overlay@0.11.5
 ```
 
 The standalone extension is also available from this version-pinned CDN URL:
 
 ```text
-https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.4/dist/diagnostic-overlay.js
+https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.5/dist/diagnostic-overlay.js
 ```
 
 The machine-readable block API manifest is generated from `src/block-definitions.json` during the
@@ -57,7 +57,7 @@ build. Consumers can pin and verify the extension ID, opcodes, block types, argu
 and menu references without evaluating the runtime bundle:
 
 ```text
-https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.4/dist/extension-manifest.json
+https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-diagnostic-overlay@0.11.5/dist/extension-manifest.json
 ```
 
 ## Diagnostic JSON
@@ -222,10 +222,10 @@ artifacts. Run `pnpm run docs` after changing block definitions to update this R
 ## Release
 
 Keep the pinned version in `package.json`, this README, the public guides, and `CHANGELOG.md` in
-sync in every release PR. After CI and the Pages deployment succeed on `main`, create a
-`v<version>` tag on that merge commit. Pushing the tag creates the GitHub Release and standalone
-extension artifact. Publish the same version to npm exactly once. Consumers can roll back by
-pinning the preceding version.
+sync in every release PR. When a version that npm does not have yet is merged into `main`, the
+release workflow checks the merge commit, tags it `v<version>`, creates the GitHub Release and
+standalone extension artifact, and publishes to npm. Other merges publish nothing. Consumers can
+roll back by pinning the preceding version.
 
 ## License
 
