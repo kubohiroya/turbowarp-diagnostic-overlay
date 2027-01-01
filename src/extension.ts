@@ -134,13 +134,14 @@ export class DiagnosticOverlayExtension {
   private readonly handleProjectLoaded = (): void => {
     if (this.editorsReleased) {
       this.editorsReleased = false;
-      this.unregisterSourceEditors = registerSourceEditors(this.scratch, sourceEditorDefinitions);
       try {
+        this.unregisterSourceEditors = registerSourceEditors(this.scratch, sourceEditorDefinitions);
         this.unregisterFixedInputEditors = registerFixedInputEditors(this.scratch, fixedInputEditorDefinitions);
       } catch (error) {
+        // The VM emits PROJECT_LOADED while it loads the project, so throwing here would fail that load.
         this.unregisterEditors();
         this.editorsReleased = true;
-        throw error;
+        console.error('The editors were not registered again:', error);
       }
     }
     if (!this.controllerDisposed) this.controller.clear();
