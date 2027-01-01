@@ -3,7 +3,7 @@
 // Description: Render structured diagnostics as safe SVG overlays on the TurboWarp stage.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.11.6
+// Version: 0.11.7
 // Package: @kubohiroya/turbowarp-diagnostic-overlay
 // Repository: https://github.com/kubohiroya/turbowarp-diagnostic-overlay
 
@@ -49,166 +49,77 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 	enumerable: true
 }) : target, mod));
 var __toCommonJS = (mod) => __hasOwnProp.call(mod, "module.exports") ? mod["module.exports"] : __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-var extensionConfig = {
-	id: "kubohiroyadiagnosticoverlay",
-	slug: "diagnostic-overlay",
-	name: "Diagnostic Overlay",
-	description: "Render structured diagnostics as safe SVG overlays on the TurboWarp stage.",
-	author: "Hiroya Kubo",
-	license: "MPL-2.0",
-	unsandboxed: true,
-	blockIconURI: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iNiIgeT0iMTIiIHdpZHRoPSIzMiIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRDOTdGRiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTMwIDE2bDExIDIwSDE5eiIgZmlsbD0iI0ZGQUIxOSIvPjxwYXRoIGQ9Ik0zMCAyNHY1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjMzIiByPSIxLjciIGZpbGw9IiNmZmYiLz48L3N2Zz4="
-};
-var block_editor_fixed_inputs_schema_default = {
-	$schema: "https://json-schema.org/draft/2020-12/schema",
-	$id: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/block-editor-fixed-inputs.schema.json",
-	$defs: { "showDiagnostic": {
-		"type": "object",
-		"properties": { "SEVERITY": {
-			"type": "string",
-			"enum": [
-				"info",
-				"warning",
-				"error",
-				"fatal"
-			]
-		} },
-		"required": ["SEVERITY"],
-		"additionalProperties": true
-	} }
-};
-var source = {
-	repository: "turbowarp-diagnostic-overlay",
-	path: "schemas/block-editor-fixed-inputs.schema.json",
-	symbol: "#/$defs/showDiagnostic/properties/SEVERITY"
-};
-/** The on-disk owner Schema is canonical; this is its single-field projection. */
-var fixedInputSchemaBundle = {
-	identity: {
-		ownerId: "turbowarp-diagnostic-overlay",
-		contractId: "showDiagnostic.SEVERITY",
-		revision: "fixed-inputs-v1",
-		variantId: "default"
-	},
-	dialect: "2020-12",
-	root: {
-		retrievalUri: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/showDiagnostic-SEVERITY.schema.json",
-		document: block_editor_fixed_inputs_schema_default.$defs.showDiagnostic.properties.SEVERITY,
-		artifact: {
-			role: "canonical-schema",
-			source
-		}
-	},
-	resources: [],
-	provenance: {
-		canonicalSources: [source, {
-			repository: "turbowarp-diagnostic-overlay",
-			path: "src/extension.ts",
-			symbol: "severity"
-		}],
-		generatedFiles: [{
-			repository: "turbowarp-diagnostic-overlay",
-			path: "docs/schemas/block-editor-fixed-inputs.schema.json"
-		}, {
-			repository: "turbowarp-diagnostic-overlay",
-			path: "dist/schemas/block-editor-fixed-inputs.schema.json"
-		}],
-		referenceSchemas: [],
-		generationSources: [{
-			repository: "turbowarp-diagnostic-overlay",
-			path: "scripts/generate-fixed-input-docs.mjs"
-		}, {
-			repository: "turbowarp-diagnostic-overlay",
-			path: "scripts/copy-editor-schema.mjs"
-		}]
-	}
-};
-var choices = [
-	"info",
-	"warning",
-	"error",
-	"fatal"
-];
-var fixedInputEditorDefinitions = [{
-	apiVersion: 1,
-	extensionId: extensionConfig.id,
-	editorId: "showDiagnostic-fixed-inputs",
-	opcodes: [`${extensionConfig.id}_showDiagnostic`],
-	contractId: "turbowarp-diagnostic-overlay:showDiagnostic.SEVERITY",
-	contractRevision: "fixed-inputs-v1",
-	bindings: [{
-		argument: "SEVERITY",
-		schemaBundle: fixedInputSchemaBundle,
-		control: {
-			kind: "enum",
-			label: "SEVERITY",
-			choices: [
-				{
-					"value": "info",
-					"label": "info"
-				},
-				{
-					"value": "warning",
-					"label": "warning"
-				},
-				{
-					"value": "error",
-					"label": "error"
-				},
-				{
-					"value": "fatal",
-					"label": "fatal"
-				}
-			]
-		},
-		read(value) {
-			if (typeof value !== "string") throw new TypeError("Expected a literal enum value.");
-			const normalized = value.trim().toLowerCase();
-			return choices.includes(normalized) ? normalized : value;
-		},
-		encode(value) {
-			if (typeof value !== "string" || !choices.includes(value)) throw new TypeError("Unsupported severity.");
-			return value;
-		},
-		validateCandidate(value) {
-			return typeof value === "string" && choices.includes(value.trim().toLowerCase()) ? [] : [{
-				path: "/inputs/SEVERITY",
-				message: "Unsupported diagnostic severity."
-			}];
-		}
-	}],
-	validationContext: () => ({
-		consumerId: extensionConfig.id,
-		nowMs: Date.now(),
-		settings: null
-	})
-}];
-/** Register metadata only; the GUI startup capability owns editor activation. */
-function registerFixedInputEditors(scratch, definitions, runtimeOverride) {
-	const host = scratch;
-	const api = host.gui?.blockEditors;
-	if (!definitions.length || api?.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return () => {};
-	const runtime = runtimeOverride ?? host.vm?.runtime;
-	const removers = [];
-	let active = true;
-	const dispose = () => {
-		if (!active) return;
-		active = false;
-		runtime?.off?.("RUNTIME_DISPOSED", dispose);
-		for (const remove of removers.splice(0).reverse()) remove();
+/** For a standalone script, before it registers an extension that cannot work in the sandbox. */
+function requireUnsandboxed({ extensions }, { name, unsandboxed }) {
+	if (unsandboxed && !extensions.unsandboxed) throw new Error(`${name} must run unsandboxed. When TurboWarp asks to load it, choose to run it without the sandbox.`);
+}
+/** Listens until the returned function is called. Does nothing without a runtime. */
+function listen(runtime, listeners) {
+	for (const [event, listener] of Object.entries(listeners)) runtime?.on?.(event, listener);
+	return () => {
+		const off = runtime?.off ?? runtime?.removeListener;
+		for (const [event, listener] of Object.entries(listeners)) off?.call(runtime, event, listener);
 	};
-	try {
-		for (const definition of definitions) {
-			const remove = api.registerFixedInputEditor.call(api, definition);
-			if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
-			removers.push(remove);
-		}
-		runtime?.on?.("RUNTIME_DISPOSED", dispose);
-	} catch (error) {
-		dispose();
-		throw error;
+}
+var JsonSnapshotError = class extends Error {
+	constructor(kind, dataPath) {
+		super("JSON snapshot failed.");
+		this.kind = kind;
+		this.dataPath = dataPath;
 	}
-	return dispose;
+};
+function appendPointer(path, key) {
+	return `${path}/${key.replace(/~/g, "~0").replace(/\//g, "~1")}`;
+}
+/** Copy JSON values without invoking accessors, toJSON, or input iterators. */
+function snapshotJson(value) {
+	const active = /* @__PURE__ */ new WeakSet();
+	let remaining = 1e5;
+	const visit = (input, path, depth) => {
+		if (--remaining < 0 || depth > 128) throw new JsonSnapshotError("limit", path);
+		if (input === null || typeof input === "string" || typeof input === "boolean") return input;
+		if (typeof input === "number" && Number.isFinite(input)) return input;
+		if (typeof input !== "object" || input === null || active.has(input)) throw new JsonSnapshotError("invalid", path);
+		const array = Array.isArray(input);
+		const prototype = Object.getPrototypeOf(input);
+		if (!array && prototype !== null && prototype !== Object.prototype) throw new JsonSnapshotError("invalid", path);
+		if (Object.getOwnPropertySymbols(input).length) throw new JsonSnapshotError("invalid", path);
+		active.add(input);
+		try {
+			if (array) {
+				const length = input.length;
+				if (!Number.isSafeInteger(length) || length > remaining) throw new JsonSnapshotError("limit", path);
+				const result = [];
+				for (let i = 0; i < length; i++) {
+					const child = appendPointer(path, String(i));
+					const descriptor = Object.getOwnPropertyDescriptor(input, i);
+					if (!descriptor || !("value" in descriptor)) throw new JsonSnapshotError("invalid", child);
+					result.push(visit(descriptor.value, child, depth + 1));
+				}
+				for (const key of Object.keys(input)) if (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= length) throw new JsonSnapshotError("invalid", appendPointer(path, key));
+				return result;
+			}
+			const result = {};
+			for (const key of Object.keys(input)) {
+				const child = appendPointer(path, key);
+				const descriptor = Object.getOwnPropertyDescriptor(input, key);
+				if (!descriptor || !("value" in descriptor)) throw new JsonSnapshotError("invalid", child);
+				Object.defineProperty(result, key, {
+					value: visit(descriptor.value, child, depth + 1),
+					enumerable: true,
+					writable: true,
+					configurable: true
+				});
+			}
+			return result;
+		} finally {
+			active.delete(input);
+		}
+	};
+	return visit(value, "", 0);
+}
+function isJsonRecord(value) {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 var require_code$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
@@ -2872,16 +2783,16 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 }));
 var data_exports = /* @__PURE__ */ __exportAll({
-	$id: () => $id$10,
+	$id: () => $id$11,
 	additionalProperties: () => false,
 	default: () => data_default,
 	description: () => description,
 	properties: () => properties$10,
 	required: () => required$1,
 	type: () => type$10
-}), $id$10, description, type$10, required$1, properties$10, data_default;
+}), $id$11, description, type$10, required$1, properties$10, data_default;
 var init_data = __esmMin((() => {
-	$id$10 = "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#";
+	$id$11 = "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#";
 	description = "Meta-schema for $data reference (JSON AnySchema extension proposal)";
 	type$10 = "object";
 	required$1 = ["$data"];
@@ -2890,7 +2801,7 @@ var init_data = __esmMin((() => {
 		"anyOf": [{ "format": "relative-json-pointer" }, { "format": "json-pointer" }]
 	} };
 	data_default = {
-		$id: $id$10,
+		$id: $id$11,
 		description,
 		type: type$10,
 		required: required$1,
@@ -6142,18 +6053,18 @@ var require_discriminator = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 }));
 var json_schema_draft_07_exports = /* @__PURE__ */ __exportAll({
-	$id: () => $id$9,
-	$schema: () => $schema$9,
+	$id: () => $id$10,
+	$schema: () => $schema$10,
 	default: () => json_schema_draft_07_default,
 	definitions: () => definitions$1,
 	properties: () => properties$9,
 	title: () => title$8,
 	type: () => type$9
 });
-var $schema$9, $id$9, title$8, definitions$1, type$9, properties$9, json_schema_draft_07_default;
+var $schema$10, $id$10, title$8, definitions$1, type$9, properties$9, json_schema_draft_07_default;
 var init_json_schema_draft_07 = __esmMin((() => {
-	$schema$9 = "http://json-schema.org/draft-07/schema#";
-	$id$9 = "http://json-schema.org/draft-07/schema#";
+	$schema$10 = "http://json-schema.org/draft-07/schema#";
+	$id$10 = "http://json-schema.org/draft-07/schema#";
 	title$8 = "Core schema meta-schema";
 	definitions$1 = {
 		"schemaArray": {
@@ -6284,8 +6195,8 @@ var init_json_schema_draft_07 = __esmMin((() => {
 		"not": { "$ref": "#" }
 	};
 	json_schema_draft_07_default = {
-		$schema: $schema$9,
-		$id: $id$9,
+		$schema: $schema$10,
+		$id: $id$10,
 		title: title$8,
 		definitions: definitions$1,
 		type: type$9,
@@ -6657,8 +6568,8 @@ var require_draft2020 = /* @__PURE__ */ __commonJSMin(((exports) => {
 var schema_exports = /* @__PURE__ */ __exportAll({
 	$comment: () => $comment,
 	$dynamicAnchor: () => $dynamicAnchor$7,
-	$id: () => $id$8,
-	$schema: () => $schema$8,
+	$id: () => $id$9,
+	$schema: () => $schema$9,
 	$vocabulary: () => $vocabulary$7,
 	allOf: () => allOf,
 	default: () => schema_default,
@@ -6666,10 +6577,10 @@ var schema_exports = /* @__PURE__ */ __exportAll({
 	title: () => title$7,
 	type: () => type$8
 });
-var $schema$8, $id$8, $vocabulary$7, $dynamicAnchor$7, title$7, allOf, type$8, $comment, properties$8, schema_default;
+var $schema$9, $id$9, $vocabulary$7, $dynamicAnchor$7, title$7, allOf, type$8, $comment, properties$8, schema_default;
 var init_schema = __esmMin((() => {
-	$schema$8 = "https://json-schema.org/draft/2020-12/schema";
-	$id$8 = "https://json-schema.org/draft/2020-12/schema";
+	$schema$9 = "https://json-schema.org/draft/2020-12/schema";
+	$id$9 = "https://json-schema.org/draft/2020-12/schema";
 	$vocabulary$7 = {
 		"https://json-schema.org/draft/2020-12/vocab/core": true,
 		"https://json-schema.org/draft/2020-12/vocab/applicator": true,
@@ -6719,8 +6630,8 @@ var init_schema = __esmMin((() => {
 		}
 	};
 	schema_default = {
-		$schema: $schema$8,
-		$id: $id$8,
+		$schema: $schema$9,
+		$id: $id$9,
 		$vocabulary: $vocabulary$7,
 		$dynamicAnchor: $dynamicAnchor$7,
 		title: title$7,
@@ -6731,20 +6642,20 @@ var init_schema = __esmMin((() => {
 	};
 }));
 var applicator_exports = /* @__PURE__ */ __exportAll({
-	$defs: () => $defs$2,
+	$defs: () => $defs$3,
 	$dynamicAnchor: () => $dynamicAnchor$6,
-	$id: () => $id$7,
-	$schema: () => $schema$7,
+	$id: () => $id$8,
+	$schema: () => $schema$8,
 	$vocabulary: () => $vocabulary$6,
 	default: () => applicator_default,
 	properties: () => properties$7,
 	title: () => title$6,
 	type: () => type$7
 });
-var $schema$7, $id$7, $vocabulary$6, $dynamicAnchor$6, title$6, type$7, properties$7, $defs$2, applicator_default;
+var $schema$8, $id$8, $vocabulary$6, $dynamicAnchor$6, title$6, type$7, properties$7, $defs$3, applicator_default;
 var init_applicator = __esmMin((() => {
-	$schema$7 = "https://json-schema.org/draft/2020-12/schema";
-	$id$7 = "https://json-schema.org/draft/2020-12/meta/applicator";
+	$schema$8 = "https://json-schema.org/draft/2020-12/schema";
+	$id$8 = "https://json-schema.org/draft/2020-12/meta/applicator";
 	$vocabulary$6 = { "https://json-schema.org/draft/2020-12/vocab/applicator": true };
 	$dynamicAnchor$6 = "meta";
 	title$6 = "Applicator vocabulary meta-schema";
@@ -6779,36 +6690,36 @@ var init_applicator = __esmMin((() => {
 		"oneOf": { "$ref": "#/$defs/schemaArray" },
 		"not": { "$dynamicRef": "#meta" }
 	};
-	$defs$2 = { "schemaArray": {
+	$defs$3 = { "schemaArray": {
 		"type": "array",
 		"minItems": 1,
 		"items": { "$dynamicRef": "#meta" }
 	} };
 	applicator_default = {
-		$schema: $schema$7,
-		$id: $id$7,
+		$schema: $schema$8,
+		$id: $id$8,
 		$vocabulary: $vocabulary$6,
 		$dynamicAnchor: $dynamicAnchor$6,
 		title: title$6,
 		type: type$7,
 		properties: properties$7,
-		$defs: $defs$2
+		$defs: $defs$3
 	};
 }));
 var unevaluated_exports = /* @__PURE__ */ __exportAll({
 	$dynamicAnchor: () => $dynamicAnchor$5,
-	$id: () => $id$6,
-	$schema: () => $schema$6,
+	$id: () => $id$7,
+	$schema: () => $schema$7,
 	$vocabulary: () => $vocabulary$5,
 	default: () => unevaluated_default,
 	properties: () => properties$6,
 	title: () => title$5,
 	type: () => type$6
 });
-var $schema$6, $id$6, $vocabulary$5, $dynamicAnchor$5, title$5, type$6, properties$6, unevaluated_default;
+var $schema$7, $id$7, $vocabulary$5, $dynamicAnchor$5, title$5, type$6, properties$6, unevaluated_default;
 var init_unevaluated = __esmMin((() => {
-	$schema$6 = "https://json-schema.org/draft/2020-12/schema";
-	$id$6 = "https://json-schema.org/draft/2020-12/meta/unevaluated";
+	$schema$7 = "https://json-schema.org/draft/2020-12/schema";
+	$id$7 = "https://json-schema.org/draft/2020-12/meta/unevaluated";
 	$vocabulary$5 = { "https://json-schema.org/draft/2020-12/vocab/unevaluated": true };
 	$dynamicAnchor$5 = "meta";
 	title$5 = "Unevaluated applicator vocabulary meta-schema";
@@ -6818,8 +6729,8 @@ var init_unevaluated = __esmMin((() => {
 		"unevaluatedProperties": { "$dynamicRef": "#meta" }
 	};
 	unevaluated_default = {
-		$schema: $schema$6,
-		$id: $id$6,
+		$schema: $schema$7,
+		$id: $id$7,
 		$vocabulary: $vocabulary$5,
 		$dynamicAnchor: $dynamicAnchor$5,
 		title: title$5,
@@ -6829,18 +6740,18 @@ var init_unevaluated = __esmMin((() => {
 }));
 var content_exports = /* @__PURE__ */ __exportAll({
 	$dynamicAnchor: () => $dynamicAnchor$4,
-	$id: () => $id$5,
-	$schema: () => $schema$5,
+	$id: () => $id$6,
+	$schema: () => $schema$6,
 	$vocabulary: () => $vocabulary$4,
 	default: () => content_default,
 	properties: () => properties$5,
 	title: () => title$4,
 	type: () => type$5
 });
-var $schema$5, $id$5, $vocabulary$4, $dynamicAnchor$4, title$4, type$5, properties$5, content_default;
+var $schema$6, $id$6, $vocabulary$4, $dynamicAnchor$4, title$4, type$5, properties$5, content_default;
 var init_content = __esmMin((() => {
-	$schema$5 = "https://json-schema.org/draft/2020-12/schema";
-	$id$5 = "https://json-schema.org/draft/2020-12/meta/content";
+	$schema$6 = "https://json-schema.org/draft/2020-12/schema";
+	$id$6 = "https://json-schema.org/draft/2020-12/meta/content";
 	$vocabulary$4 = { "https://json-schema.org/draft/2020-12/vocab/content": true };
 	$dynamicAnchor$4 = "meta";
 	title$4 = "Content vocabulary meta-schema";
@@ -6851,8 +6762,8 @@ var init_content = __esmMin((() => {
 		"contentSchema": { "$dynamicRef": "#meta" }
 	};
 	content_default = {
-		$schema: $schema$5,
-		$id: $id$5,
+		$schema: $schema$6,
+		$id: $id$6,
 		$vocabulary: $vocabulary$4,
 		$dynamicAnchor: $dynamicAnchor$4,
 		title: title$4,
@@ -6861,20 +6772,20 @@ var init_content = __esmMin((() => {
 	};
 }));
 var core_exports = /* @__PURE__ */ __exportAll({
-	$defs: () => $defs$1,
+	$defs: () => $defs$2,
 	$dynamicAnchor: () => $dynamicAnchor$3,
-	$id: () => $id$4,
-	$schema: () => $schema$4,
+	$id: () => $id$5,
+	$schema: () => $schema$5,
 	$vocabulary: () => $vocabulary$3,
 	default: () => core_default,
 	properties: () => properties$4,
 	title: () => title$3,
 	type: () => type$4
 });
-var $schema$4, $id$4, $vocabulary$3, $dynamicAnchor$3, title$3, type$4, properties$4, $defs$1, core_default;
+var $schema$5, $id$5, $vocabulary$3, $dynamicAnchor$3, title$3, type$4, properties$4, $defs$2, core_default;
 var init_core = __esmMin((() => {
-	$schema$4 = "https://json-schema.org/draft/2020-12/schema";
-	$id$4 = "https://json-schema.org/draft/2020-12/meta/core";
+	$schema$5 = "https://json-schema.org/draft/2020-12/schema";
+	$id$5 = "https://json-schema.org/draft/2020-12/meta/core";
 	$vocabulary$3 = { "https://json-schema.org/draft/2020-12/vocab/core": true };
 	$dynamicAnchor$3 = "meta";
 	title$3 = "Core vocabulary meta-schema";
@@ -6901,7 +6812,7 @@ var init_core = __esmMin((() => {
 			"additionalProperties": { "$dynamicRef": "#meta" }
 		}
 	};
-	$defs$1 = {
+	$defs$2 = {
 		"anchorString": {
 			"type": "string",
 			"pattern": "^[A-Za-z_][-A-Za-z0-9._]*$"
@@ -6916,38 +6827,38 @@ var init_core = __esmMin((() => {
 		}
 	};
 	core_default = {
-		$schema: $schema$4,
-		$id: $id$4,
+		$schema: $schema$5,
+		$id: $id$5,
 		$vocabulary: $vocabulary$3,
 		$dynamicAnchor: $dynamicAnchor$3,
 		title: title$3,
 		type: type$4,
 		properties: properties$4,
-		$defs: $defs$1
+		$defs: $defs$2
 	};
 }));
 var format_annotation_exports = /* @__PURE__ */ __exportAll({
 	$dynamicAnchor: () => $dynamicAnchor$2,
-	$id: () => $id$3,
-	$schema: () => $schema$3,
+	$id: () => $id$4,
+	$schema: () => $schema$4,
 	$vocabulary: () => $vocabulary$2,
 	default: () => format_annotation_default,
 	properties: () => properties$3,
 	title: () => title$2,
 	type: () => type$3
 });
-var $schema$3, $id$3, $vocabulary$2, $dynamicAnchor$2, title$2, type$3, properties$3, format_annotation_default;
+var $schema$4, $id$4, $vocabulary$2, $dynamicAnchor$2, title$2, type$3, properties$3, format_annotation_default;
 var init_format_annotation = __esmMin((() => {
-	$schema$3 = "https://json-schema.org/draft/2020-12/schema";
-	$id$3 = "https://json-schema.org/draft/2020-12/meta/format-annotation";
+	$schema$4 = "https://json-schema.org/draft/2020-12/schema";
+	$id$4 = "https://json-schema.org/draft/2020-12/meta/format-annotation";
 	$vocabulary$2 = { "https://json-schema.org/draft/2020-12/vocab/format-annotation": true };
 	$dynamicAnchor$2 = "meta";
 	title$2 = "Format vocabulary meta-schema for annotation results";
 	type$3 = ["object", "boolean"];
 	properties$3 = { "format": { "type": "string" } };
 	format_annotation_default = {
-		$schema: $schema$3,
-		$id: $id$3,
+		$schema: $schema$4,
+		$id: $id$4,
 		$vocabulary: $vocabulary$2,
 		$dynamicAnchor: $dynamicAnchor$2,
 		title: title$2,
@@ -6957,18 +6868,18 @@ var init_format_annotation = __esmMin((() => {
 }));
 var meta_data_exports = /* @__PURE__ */ __exportAll({
 	$dynamicAnchor: () => $dynamicAnchor$1,
-	$id: () => $id$2,
-	$schema: () => $schema$2,
+	$id: () => $id$3,
+	$schema: () => $schema$3,
 	$vocabulary: () => $vocabulary$1,
 	default: () => meta_data_default,
 	properties: () => properties$2,
 	title: () => title$1,
 	type: () => type$2
 });
-var $schema$2, $id$2, $vocabulary$1, $dynamicAnchor$1, title$1, type$2, properties$2, meta_data_default;
+var $schema$3, $id$3, $vocabulary$1, $dynamicAnchor$1, title$1, type$2, properties$2, meta_data_default;
 var init_meta_data = __esmMin((() => {
-	$schema$2 = "https://json-schema.org/draft/2020-12/schema";
-	$id$2 = "https://json-schema.org/draft/2020-12/meta/meta-data";
+	$schema$3 = "https://json-schema.org/draft/2020-12/schema";
+	$id$3 = "https://json-schema.org/draft/2020-12/meta/meta-data";
 	$vocabulary$1 = { "https://json-schema.org/draft/2020-12/vocab/meta-data": true };
 	$dynamicAnchor$1 = "meta";
 	title$1 = "Meta-data vocabulary meta-schema";
@@ -6995,8 +6906,8 @@ var init_meta_data = __esmMin((() => {
 		}
 	};
 	meta_data_default = {
-		$schema: $schema$2,
-		$id: $id$2,
+		$schema: $schema$3,
+		$id: $id$3,
 		$vocabulary: $vocabulary$1,
 		$dynamicAnchor: $dynamicAnchor$1,
 		title: title$1,
@@ -7005,20 +6916,20 @@ var init_meta_data = __esmMin((() => {
 	};
 }));
 var validation_exports = /* @__PURE__ */ __exportAll({
-	$defs: () => $defs,
+	$defs: () => $defs$1,
 	$dynamicAnchor: () => $dynamicAnchor,
-	$id: () => $id$1,
-	$schema: () => $schema$1,
+	$id: () => $id$2,
+	$schema: () => $schema$2,
 	$vocabulary: () => $vocabulary,
 	default: () => validation_default,
 	properties: () => properties$1,
 	title: () => title,
 	type: () => type$1
 });
-var $schema$1, $id$1, $vocabulary, $dynamicAnchor, title, type$1, properties$1, $defs, validation_default;
+var $schema$2, $id$2, $vocabulary, $dynamicAnchor, title, type$1, properties$1, $defs$1, validation_default;
 var init_validation = __esmMin((() => {
-	$schema$1 = "https://json-schema.org/draft/2020-12/schema";
-	$id$1 = "https://json-schema.org/draft/2020-12/meta/validation";
+	$schema$2 = "https://json-schema.org/draft/2020-12/schema";
+	$id$2 = "https://json-schema.org/draft/2020-12/meta/validation";
 	$vocabulary = { "https://json-schema.org/draft/2020-12/vocab/validation": true };
 	$dynamicAnchor = "meta";
 	title = "Validation vocabulary meta-schema";
@@ -7068,7 +6979,7 @@ var init_validation = __esmMin((() => {
 			"additionalProperties": { "$ref": "#/$defs/stringArray" }
 		}
 	};
-	$defs = {
+	$defs$1 = {
 		"nonNegativeInteger": {
 			"type": "integer",
 			"minimum": 0
@@ -7094,14 +7005,14 @@ var init_validation = __esmMin((() => {
 		}
 	};
 	validation_default = {
-		$schema: $schema$1,
-		$id: $id$1,
+		$schema: $schema$2,
+		$id: $id$2,
 		$vocabulary,
 		$dynamicAnchor,
 		title,
 		type: type$1,
 		properties: properties$1,
-		$defs
+		$defs: $defs$1
 	};
 }));
 var require_json_schema_2020_12 = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -9213,66 +9124,6 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports.default = fastUri;
 	module.exports.fastUri = fastUri;
 }));
-var JsonSnapshotError = class extends Error {
-	constructor(kind, dataPath) {
-		super("JSON snapshot failed.");
-		this.kind = kind;
-		this.dataPath = dataPath;
-	}
-};
-function appendPointer(path, key) {
-	return `${path}/${key.replace(/~/g, "~0").replace(/\//g, "~1")}`;
-}
-/** Copy JSON values without invoking accessors, toJSON, or input iterators. */
-function snapshotJson(value) {
-	const active = /* @__PURE__ */ new WeakSet();
-	let remaining = 1e5;
-	const visit = (input, path, depth) => {
-		if (--remaining < 0 || depth > 128) throw new JsonSnapshotError("limit", path);
-		if (input === null || typeof input === "string" || typeof input === "boolean") return input;
-		if (typeof input === "number" && Number.isFinite(input)) return input;
-		if (typeof input !== "object" || input === null || active.has(input)) throw new JsonSnapshotError("invalid", path);
-		const array = Array.isArray(input);
-		const prototype = Object.getPrototypeOf(input);
-		if (!array && prototype !== null && prototype !== Object.prototype) throw new JsonSnapshotError("invalid", path);
-		if (Object.getOwnPropertySymbols(input).length) throw new JsonSnapshotError("invalid", path);
-		active.add(input);
-		try {
-			if (array) {
-				const length = input.length;
-				if (!Number.isSafeInteger(length) || length > remaining) throw new JsonSnapshotError("limit", path);
-				const result = [];
-				for (let i = 0; i < length; i++) {
-					const child = appendPointer(path, String(i));
-					const descriptor = Object.getOwnPropertyDescriptor(input, i);
-					if (!descriptor || !("value" in descriptor)) throw new JsonSnapshotError("invalid", child);
-					result.push(visit(descriptor.value, child, depth + 1));
-				}
-				for (const key of Object.keys(input)) if (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= length) throw new JsonSnapshotError("invalid", appendPointer(path, key));
-				return result;
-			}
-			const result = {};
-			for (const key of Object.keys(input)) {
-				const child = appendPointer(path, key);
-				const descriptor = Object.getOwnPropertyDescriptor(input, key);
-				if (!descriptor || !("value" in descriptor)) throw new JsonSnapshotError("invalid", child);
-				Object.defineProperty(result, key, {
-					value: visit(descriptor.value, child, depth + 1),
-					enumerable: true,
-					writable: true,
-					configurable: true
-				});
-			}
-			return result;
-		} finally {
-			active.delete(input);
-		}
-	};
-	return visit(value, "", 0);
-}
-function isJsonRecord(value) {
-	return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 var import_ajv = require_ajv();
 var import__2020 = require__2020();
 var import_dist = /* @__PURE__ */ __toESM(require_dist(), 1);
@@ -9617,6 +9468,110 @@ function compileSchemaBundle(input) {
 		});
 	}
 }
+var methods = {
+	fixedInputs: "registerFixedInputEditor",
+	schemaBundles: "registerSchemaBundle",
+	sourceEditors: "registerSourceEditor"
+};
+/** Registers at once, and again for each project until disposed. Kinds that the GUI lacks are left out. */
+function startRegistration(scratch, runtime, definitions) {
+	const { gui = {} } = scratch || {};
+	const api = gui.blockEditors;
+	if (!api || api.apiVersion !== 1) return void 0;
+	const kinds = Object.keys(methods).filter((kind) => definitions[kind] && typeof api[methods[kind]] === "function");
+	if (!kinds.length) return void 0;
+	const events = runtime || {};
+	const removers = [];
+	let registered = false;
+	let disposed = false;
+	let between = false;
+	const release = () => {
+		registered = false;
+		for (const remove of removers.splice(0).reverse()) remove();
+	};
+	const read = () => kinds.map((kind) => [methods[kind], definitions[kind]()]);
+	const add = (groups) => {
+		registered = true;
+		try {
+			for (const [method, group] of groups) for (const definition of group) {
+				const remove = api[method](definition);
+				if (typeof remove !== "function") throw new TypeError("Invalid block editor registration disposer.");
+				removers.push(remove);
+			}
+		} catch (error) {
+			release();
+			throw error;
+		}
+	};
+	const register = () => {
+		if (!disposed && !registered) add(read());
+	};
+	const refresh = () => {
+		if (disposed || between) return;
+		const groups = read();
+		release();
+		add(groups);
+	};
+	const restore = () => {
+		between = false;
+		try {
+			register();
+		} catch (error) {
+			console.error("Block editors were not registered again:", error);
+		}
+	};
+	const suspend = () => {
+		between = true;
+		release();
+	};
+	const dispose = () => {
+		if (disposed) return;
+		disposed = true;
+		if (events.off) {
+			events.off("RUNTIME_DISPOSED", suspend);
+			events.off("PROJECT_LOADED", restore);
+		}
+		release();
+	};
+	try {
+		register();
+		if (events.on) {
+			events.on("RUNTIME_DISPOSED", suspend);
+			events.on("PROJECT_LOADED", restore);
+		}
+	} catch (error) {
+		dispose();
+		throw error;
+	}
+	return {
+		register,
+		refresh,
+		betweenProjects: () => between,
+		dispose
+	};
+}
+/**
+* Registers fixed-input, JSON argument and source editors together, and again for each project,
+* until disposed. An extension that does this itself must stop, or its editors are registered
+* twice. Returns `undefined` when the GUI has none of the given kinds.
+*/
+function registerBlockEditors(scratch, runtime, definitions) {
+	const registration = startRegistration(scratch, runtime, definitions);
+	return registration && {
+		refresh: registration.refresh,
+		dispose: registration.dispose
+	};
+}
+var extensionConfig = {
+	id: "kubohiroyadiagnosticoverlay",
+	slug: "diagnostic-overlay",
+	name: "Diagnostic Overlay",
+	description: "Render structured diagnostics as safe SVG overlays on the TurboWarp stage.",
+	author: "Hiroya Kubo",
+	license: "MPL-2.0",
+	unsandboxed: true,
+	blockIconURI: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iNiIgeT0iMTIiIHdpZHRoPSIzMiIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRDOTdGRiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTMwIDE2bDExIDIwSDE5eiIgZmlsbD0iI0ZGQUIxOSIvPjxwYXRoIGQ9Ik0zMCAyNHY1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjMzIiByPSIxLjciIGZpbGw9IiNmZmYiLz48L3N2Zz4="
+};
 function deepFreeze(value) {
 	if (value !== null && typeof value === "object") {
 		Object.values(value).forEach(deepFreeze);
@@ -9829,28 +9784,6 @@ function sourceBinding(argument, bundle, read, check = read, format = "json", ui
 		}
 	};
 }
-/** The optional capability keeps legacy hosts and the startup flag safely inactive. */
-function registerSourceEditors(scratch, definitions) {
-	const host = scratch;
-	const api = host.gui?.blockEditors;
-	if (api?.apiVersion !== 1 || typeof api.registerSourceEditor !== "function") return () => {};
-	const removers = [];
-	let active = true;
-	const dispose = () => {
-		if (!active) return;
-		active = false;
-		host.vm?.runtime?.off?.("RUNTIME_DISPOSED", dispose);
-		for (const remove of removers.splice(0).reverse()) remove();
-	};
-	try {
-		for (const definition of definitions) removers.push(api.registerSourceEditor.call(api, definition));
-		host.vm?.runtime?.on?.("RUNTIME_DISPOSED", dispose);
-	} catch (error) {
-		dispose();
-		throw error;
-	}
-	return dispose;
-}
 var diagnostic_schema_default = {
 	$schema: "https://json-schema.org/draft/2020-12/schema",
 	$id: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/diagnostic.schema.json",
@@ -10033,6 +9966,130 @@ var sourceEditorDefinitions = [{
 		settings: null
 	})
 }));
+var block_editor_fixed_inputs_schema_default = {
+	$schema: "https://json-schema.org/draft/2020-12/schema",
+	$id: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/block-editor-fixed-inputs.schema.json",
+	$defs: { "showDiagnostic": {
+		"type": "object",
+		"properties": { "SEVERITY": {
+			"type": "string",
+			"enum": [
+				"info",
+				"warning",
+				"error",
+				"fatal"
+			]
+		} },
+		"required": ["SEVERITY"],
+		"additionalProperties": true
+	} }
+};
+var source = {
+	repository: "turbowarp-diagnostic-overlay",
+	path: "schemas/block-editor-fixed-inputs.schema.json",
+	symbol: "#/$defs/showDiagnostic/properties/SEVERITY"
+};
+/** The on-disk owner Schema is canonical; this is its single-field projection. */
+var fixedInputSchemaBundle = {
+	identity: {
+		ownerId: "turbowarp-diagnostic-overlay",
+		contractId: "showDiagnostic.SEVERITY",
+		revision: "fixed-inputs-v1",
+		variantId: "default"
+	},
+	dialect: "2020-12",
+	root: {
+		retrievalUri: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/showDiagnostic-SEVERITY.schema.json",
+		document: block_editor_fixed_inputs_schema_default.$defs.showDiagnostic.properties.SEVERITY,
+		artifact: {
+			role: "canonical-schema",
+			source
+		}
+	},
+	resources: [],
+	provenance: {
+		canonicalSources: [source, {
+			repository: "turbowarp-diagnostic-overlay",
+			path: "src/extension.ts",
+			symbol: "severity"
+		}],
+		generatedFiles: [{
+			repository: "turbowarp-diagnostic-overlay",
+			path: "docs/schemas/block-editor-fixed-inputs.schema.json"
+		}, {
+			repository: "turbowarp-diagnostic-overlay",
+			path: "dist/schemas/block-editor-fixed-inputs.schema.json"
+		}],
+		referenceSchemas: [],
+		generationSources: [{
+			repository: "turbowarp-diagnostic-overlay",
+			path: "scripts/generate-fixed-input-docs.mjs"
+		}, {
+			repository: "turbowarp-diagnostic-overlay",
+			path: "scripts/copy-editor-schema.mjs"
+		}]
+	}
+};
+var choices = [
+	"info",
+	"warning",
+	"error",
+	"fatal"
+];
+var fixedInputEditorDefinitions = [{
+	apiVersion: 1,
+	extensionId: extensionConfig.id,
+	editorId: "showDiagnostic-fixed-inputs",
+	opcodes: [`${extensionConfig.id}_showDiagnostic`],
+	contractId: "turbowarp-diagnostic-overlay:showDiagnostic.SEVERITY",
+	contractRevision: "fixed-inputs-v1",
+	bindings: [{
+		argument: "SEVERITY",
+		schemaBundle: fixedInputSchemaBundle,
+		control: {
+			kind: "enum",
+			label: "SEVERITY",
+			choices: [
+				{
+					"value": "info",
+					"label": "info"
+				},
+				{
+					"value": "warning",
+					"label": "warning"
+				},
+				{
+					"value": "error",
+					"label": "error"
+				},
+				{
+					"value": "fatal",
+					"label": "fatal"
+				}
+			]
+		},
+		read(value) {
+			if (typeof value !== "string") throw new TypeError("Expected a literal enum value.");
+			const normalized = value.trim().toLowerCase();
+			return choices.includes(normalized) ? normalized : value;
+		},
+		encode(value) {
+			if (typeof value !== "string" || !choices.includes(value)) throw new TypeError("Unsupported severity.");
+			return value;
+		},
+		validateCandidate(value) {
+			return typeof value === "string" && choices.includes(value.trim().toLowerCase()) ? [] : [{
+				path: "/inputs/SEVERITY",
+				message: "Unsupported diagnostic severity."
+			}];
+		}
+	}],
+	validationContext: () => ({
+		consumerId: extensionConfig.id,
+		nowMs: Date.now(),
+		settings: null
+	})
+}];
 var block_definitions_default = {
 	extensionName: "Diagnostic Overlay",
 	menus: { "severityMenu": { "acceptReporters": true } },
@@ -10109,20 +10166,9 @@ var DiagnosticOverlayExtension = class {
 	constructor(scratch, controller) {
 		_defineProperty(this, "scratch", void 0);
 		_defineProperty(this, "controller", void 0);
-		_defineProperty(this, "runtime", void 0);
 		_defineProperty(this, "disposed", false);
-		_defineProperty(this, "controllerDisposed", false);
-		_defineProperty(this, "unregisterSourceEditors", void 0);
-		_defineProperty(this, "unregisterFixedInputEditors", void 0);
-		_defineProperty(
-			this,
-			/**
-			* Loading a project disposes the runtime, which releases the editor registrations, but the
-			* extension stays loaded for the next project. Register them again once that project has loaded.
-			*/
-			"editorsReleased",
-			false
-		);
+		_defineProperty(this, "editors", void 0);
+		_defineProperty(this, "stopListening", void 0);
 		_defineProperty(
 			this,
 			/** Final disposal by the owner: nothing registers again after it. */
@@ -10130,57 +10176,23 @@ var DiagnosticOverlayExtension = class {
 			() => {
 				if (this.disposed) return;
 				this.disposed = true;
-				this.runtime.off?.("PROJECT_LOADED", this.handleProjectLoaded);
-				this.runtime.off?.("RUNTIME_DISPOSED", this.handleRuntimeDisposed);
-				this.editorsReleased = false;
-				this.unregisterEditors();
-				this.disposeController();
+				this.stopListening();
+				this.editors?.dispose();
+				this.controller.dispose();
 			}
 		);
-		_defineProperty(
-			this,
-			/**
-			* Every project load disposes the runtime; only the editor registrations come back after it.
-			* The stage overlay stays for the next project, so only the current diagnostic is cleared.
-			*/
-			"handleRuntimeDisposed",
-			() => {
-				this.unregisterEditors();
-				this.editorsReleased = true;
-				if (!this.controllerDisposed) this.controller.clear();
-			}
-		);
-		_defineProperty(this, "handleProjectLoaded", () => {
-			if (this.editorsReleased) {
-				this.editorsReleased = false;
-				try {
-					this.unregisterSourceEditors = registerSourceEditors(this.scratch, sourceEditorDefinitions);
-					this.unregisterFixedInputEditors = registerFixedInputEditors(this.scratch, fixedInputEditorDefinitions);
-				} catch (error) {
-					this.unregisterEditors();
-					this.editorsReleased = true;
-					console.error("The editors were not registered again:", error);
-				}
-			}
-			if (!this.controllerDisposed) this.controller.clear();
-		});
 		this.scratch = scratch;
 		this.controller = controller;
-		this.runtime = scratch.vm.runtime;
-		this.unregisterSourceEditors = registerSourceEditors(scratch, sourceEditorDefinitions);
-		let unregisterFixed = () => {};
-		try {
-			unregisterFixed = registerFixedInputEditors(scratch, fixedInputEditorDefinitions);
-			this.unregisterFixedInputEditors = unregisterFixed;
-			this.runtime.on?.("PROJECT_LOADED", this.handleProjectLoaded);
-			this.runtime.on?.("RUNTIME_DISPOSED", this.handleRuntimeDisposed);
-		} catch (error) {
-			this.runtime.off?.("PROJECT_LOADED", this.handleProjectLoaded);
-			this.runtime.off?.("RUNTIME_DISPOSED", this.handleRuntimeDisposed);
-			unregisterFixed();
-			this.unregisterSourceEditors();
-			throw error;
-		}
+		const runtime = scratch.vm.runtime;
+		this.editors = registerBlockEditors(scratch, runtime, {
+			fixedInputs: () => fixedInputEditorDefinitions,
+			sourceEditors: () => sourceEditorDefinitions
+		});
+		const clear = () => this.controller.clear();
+		this.stopListening = listen(runtime, {
+			PROJECT_LOADED: clear,
+			RUNTIME_DISPOSED: clear
+		});
 	}
 	getInfo() {
 		return {
@@ -10225,15 +10237,6 @@ var DiagnosticOverlayExtension = class {
 	}
 	lastDiagnosticJson() {
 		return this.controller.lastDiagnosticJson();
-	}
-	unregisterEditors() {
-		this.unregisterFixedInputEditors();
-		this.unregisterSourceEditors();
-	}
-	disposeController() {
-		if (this.controllerDisposed) return;
-		this.controllerDisposed = true;
-		this.controller.dispose();
 	}
 	toScratchBlock(block) {
 		return {
@@ -10564,7 +10567,7 @@ function createDiagnosticOverlayComposition(scratch, options = {}) {
 		host
 	};
 }
-if (extensionConfig.unsandboxed && !Scratch.extensions.unsandboxed) throw new Error(`${extensionConfig.name} must run unsandboxed.`);
+requireUnsandboxed(Scratch, extensionConfig);
 var { extension } = createDiagnosticOverlayComposition(Scratch);
 Scratch.extensions.register(extension);
 

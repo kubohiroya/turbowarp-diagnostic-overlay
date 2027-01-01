@@ -1,7 +1,6 @@
-export interface ScratchTranslate {
-  (text: string): string;
-  (message: {default: string; description?: string}, placeholders?: Record<string, string | number>): string;
-}
+import type {ScratchTranslate} from '@kubohiroya/turbowarp-runtime-adapter/extension';
+
+export type {ScratchTranslate};
 
 export interface TurboWarpRuntime {
   renderer: {

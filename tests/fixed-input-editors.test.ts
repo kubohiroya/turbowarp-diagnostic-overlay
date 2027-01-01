@@ -3,10 +3,10 @@ import {DiagnosticOverlayExtension} from '../src/extension.js';
 import type {ScratchApi} from '../src/scratch.js';
 import type {DiagnosticOverlayController} from '../src/overlay.js';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {createFixedInputEditor, EditorRegistry} from '@kubohiroya/turbowarp-extension-data-editor';
+import {createFixedInputEditor, EditorRegistry, registerBlockEditors} from '@kubohiroya/turbowarp-extension-data-editor';
 import type {BlockEditorHost, FixedBlockSnapshot, FixedInputDraft, JsonObject, JsonValue, LiteralArgumentChange} from '@kubohiroya/turbowarp-extension-data-editor';
 import {compileSchemaBundle} from '@kubohiroya/turbowarp-extension-data-editor/schema';
-import {fixedInputEditorDefinitions, registerFixedInputEditors} from '../src/fixed-input-editors.js';
+import {fixedInputEditorDefinitions} from '../src/fixed-input-editors.js';
 import {fixedInputSchemaBundle} from '../src/fixed-input-schema.js';
 
 const options = fixedInputEditorDefinitions[0]!;
@@ -19,8 +19,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 function fixture(raw = opening, reporter = false) {
   const registry = new EditorRegistry();
-  const remove = registerFixedInputEditors({gui: {blockEditors: {apiVersion: 1,
-    registerFixedInputEditor: (value: typeof options) => registry.registerFixed(createFixedInputEditor(value))}}}, fixedInputEditorDefinitions);
+  const remove = registry.registerFixed(definition());
   const snapshot: FixedBlockSnapshot = {
     targetId: 'sprite', blockId: 'owner-block', opcode: options.opcodes[0]!, revision: '1',
     arguments: {[argument]: reporter ? {kind: 'reporter'} : {kind: 'literal', value: raw},
@@ -90,39 +89,6 @@ describe('fixed input owner contract', () => {
     const f = fixture(opening, true);f.edit(replacement);
     expect((await f.session.save()).status).toBe('invalid');expect(f.commits).toEqual([]);f.remove();
   });
-  it('keeps optional capability absent or version mismatch inactive', () => {
-    expect(() => registerFixedInputEditors({}, fixedInputEditorDefinitions)()).not.toThrow();
-    const register = vi.fn();
-    registerFixedInputEditors({gui: {blockEditors: {apiVersion: 2, registerFixedInputEditor: register}}}, fixedInputEditorDefinitions)();
-    expect(register).not.toHaveBeenCalled();
-  });
-  it('unregisters once on runtime disposal and permits later re-registration', () => {
-    const listeners = new Map<string, () => void>();const unregister = vi.fn();
-    const scratch = {gui: {blockEditors: {apiVersion: 1, registerFixedInputEditor: vi.fn(() => unregister)}},
-      vm: {runtime: {on: (event: string, fn: () => void) => listeners.set(event, fn),
-        off: (event: string) => listeners.delete(event)}}};
-    const dispose = registerFixedInputEditors(scratch, fixedInputEditorDefinitions);
-    listeners.get('RUNTIME_DISPOSED')!();dispose();expect(unregister).toHaveBeenCalledTimes(1);expect(listeners.size).toBe(0);
-    registerFixedInputEditors(scratch, fixedInputEditorDefinitions)();expect(unregister).toHaveBeenCalledTimes(2);
-  });
-  it('releases prior registrations if a later registration fails', () => {
-    const unregister = vi.fn();let calls = 0;
-    expect(() => registerFixedInputEditors({gui: {blockEditors: {apiVersion: 1, registerFixedInputEditor: () => {
-      if (++calls === 2) throw new Error('registration failed');return unregister;
-    }}}}, [options, options])).toThrow('registration failed');
-    expect(unregister).toHaveBeenCalledTimes(1);
-  });
-  it('does not register inactive owner definitions or attach lifecycle listeners', () => {
-    const register = vi.fn();const on = vi.fn();
-    registerFixedInputEditors({gui: {blockEditors: {apiVersion: 1, registerFixedInputEditor: register}}, vm: {runtime: {on}}}, [])();
-    expect(register).not.toHaveBeenCalled();expect(on).not.toHaveBeenCalled();
-  });
-  it('does not execute owner codecs while registering static metadata', () => {
-    const binding = options.bindings[0]!;const read = vi.fn(binding.read);const encode = vi.fn(binding.encode);const validate = vi.fn(binding.validateCandidate);
-    registerFixedInputEditors({gui: {blockEditors: {apiVersion: 1, registerFixedInputEditor: () => () => {}}}},
-      [{...options, bindings: [{...binding, read, encode, validateCandidate: validate}]}])();
-    expect(read).not.toHaveBeenCalled();expect(encode).not.toHaveBeenCalled();expect(validate).not.toHaveBeenCalled();
-  });
 });
 
 describe('enum compatibility', () => {
@@ -137,7 +103,7 @@ describe('enum compatibility', () => {
   });
 });
 
-function diagnosticOwner(config: {failFixed?: boolean; failEvent?: string; sourceRemove?: () => void; fixedRemove?: () => void} = {}) {
+function diagnosticOwner(config: {failFixed?: boolean; failSource?: boolean; failEvent?: string; sourceRemove?: () => void; fixedRemove?: () => void} = {}) {
   const registered: typeof options[] = [];
   const removals = vi.fn();const show = vi.fn();
   const listeners = new Map<string, Set<() => void>>();
@@ -145,7 +111,7 @@ function diagnosticOwner(config: {failFixed?: boolean; failEvent?: string; sourc
     if (!listeners.has(event)) listeners.set(event, new Set());listeners.get(event)!.add(fn);
     if (event === config.failEvent) throw new Error('later constructor failure');
   }, off: (event: string, fn: () => void) => listeners.get(event)?.delete(fn)};
-  const scratch = {gui: {blockEditors: {apiVersion: 1, registerSourceEditor() {return config.sourceRemove ?? (() => {});}, registerFixedInputEditor(value: typeof options) {
+  const scratch = {gui: {blockEditors: {apiVersion: 1, registerSourceEditor() {if (config.failSource) throw new Error('source registration failure');return config.sourceRemove ?? (() => {});}, registerFixedInputEditor(value: typeof options) {
       if (config.failFixed) throw new Error('fixed registration failure');registered.push(value);return config.fixedRemove ?? removals;}}},
     vm: {runtime}, BlockType: {COMMAND: 'command', REPORTER: 'reporter', BOOLEAN: 'boolean'}, ArgumentType: {STRING: 'string'},
     Cast: {toString: (value: unknown) => String(value ?? '')}, translate: (value: string) => value};
@@ -175,15 +141,16 @@ it('rejects duplicate registrations without removing the first owner registratio
   const registry = new EditorRegistry();
   const scratch = {gui: {blockEditors: {apiVersion: 1,
     registerFixedInputEditor: (value: typeof options) => registry.registerFixed(createFixedInputEditor(value))}}};
-  const dispose = registerFixedInputEditors(scratch, fixedInputEditorDefinitions);
-  expect(() => registerFixedInputEditors(scratch, fixedInputEditorDefinitions)).toThrow();
+  const register = () => registerBlockEditors(scratch, undefined, {fixedInputs: () => fixedInputEditorDefinitions})!;
+  const {dispose} = register();
+  expect(register).toThrow();
   expect(registry.resolveFixed(options.opcodes[0]!)).toMatchObject({contractId: options.contractId});
   dispose();expect(registry.resolveFixed(options.opcodes[0]!)).toBeUndefined();
 });
 
-it('rolls back existing SOURCE when fixed registration fails in the real constructor', () => {
-  const sourceRemove = vi.fn();expect(() => diagnosticOwner({sourceRemove, failFixed: true})).toThrow('fixed registration failure');
-  expect(sourceRemove).toHaveBeenCalledTimes(1);
+it('rolls back existing fixed editors when source registration fails in the real constructor', () => {
+  const fixedRemove = vi.fn();expect(() => diagnosticOwner({fixedRemove, failSource: true})).toThrow('source registration failure');
+  expect(fixedRemove).toHaveBeenCalledTimes(1);
 });
 it('rolls back SOURCE and fixed registration on a later constructor failure', () => {
   const sourceRemove = vi.fn();const fixedRemove = vi.fn();

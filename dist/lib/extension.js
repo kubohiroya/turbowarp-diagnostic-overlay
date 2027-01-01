@@ -1,6 +1,7 @@
-import { fixedInputEditorDefinitions, registerFixedInputEditors } from './fixed-input-editors.js';
+import { registerBlockEditors } from '@kubohiroya/turbowarp-extension-data-editor';
+import { listen } from '@kubohiroya/turbowarp-runtime-adapter/extension';
 import { sourceEditorDefinitions } from './editor-schema.js';
-import { registerSourceEditors } from './source-editor.js';
+import { fixedInputEditorDefinitions } from './fixed-input-editors.js';
 import definitions from './block-definitions.json' with { type: 'json' };
 import { extensionConfig } from './config.js';
 import { parseDiagnosticJson } from './diagnostic.js';
@@ -8,35 +9,20 @@ const blockDefinitions = definitions.blocks;
 export class DiagnosticOverlayExtension {
     scratch;
     controller;
-    runtime;
     disposed = false;
-    controllerDisposed = false;
-    unregisterSourceEditors;
-    unregisterFixedInputEditors;
-    /**
-     * Loading a project disposes the runtime, which releases the editor registrations, but the
-     * extension stays loaded for the next project. Register them again once that project has loaded.
-     */
-    editorsReleased = false;
+    editors;
+    stopListening;
     constructor(scratch, controller) {
         this.scratch = scratch;
         this.controller = controller;
-        this.runtime = scratch.vm.runtime;
-        this.unregisterSourceEditors = registerSourceEditors(scratch, sourceEditorDefinitions);
-        let unregisterFixed = () => { };
-        try {
-            unregisterFixed = registerFixedInputEditors(scratch, fixedInputEditorDefinitions);
-            this.unregisterFixedInputEditors = unregisterFixed;
-            this.runtime.on?.('PROJECT_LOADED', this.handleProjectLoaded);
-            this.runtime.on?.('RUNTIME_DISPOSED', this.handleRuntimeDisposed);
-        }
-        catch (error) {
-            this.runtime.off?.('PROJECT_LOADED', this.handleProjectLoaded);
-            this.runtime.off?.('RUNTIME_DISPOSED', this.handleRuntimeDisposed);
-            unregisterFixed();
-            this.unregisterSourceEditors();
-            throw error;
-        }
+        const runtime = scratch.vm.runtime;
+        this.editors = registerBlockEditors(scratch, runtime, {
+            fixedInputs: () => fixedInputEditorDefinitions,
+            sourceEditors: () => sourceEditorDefinitions
+        });
+        // The stage overlay stays for the next project, so only the current diagnostic is cleared.
+        const clear = () => this.controller.clear();
+        this.stopListening = listen(runtime, { PROJECT_LOADED: clear, RUNTIME_DISPOSED: clear });
     }
     getInfo() {
         return {
@@ -84,49 +70,10 @@ export class DiagnosticOverlayExtension {
         if (this.disposed)
             return;
         this.disposed = true;
-        this.runtime.off?.('PROJECT_LOADED', this.handleProjectLoaded);
-        this.runtime.off?.('RUNTIME_DISPOSED', this.handleRuntimeDisposed);
-        this.editorsReleased = false;
-        this.unregisterEditors();
-        this.disposeController();
-    };
-    /**
-     * Every project load disposes the runtime; only the editor registrations come back after it.
-     * The stage overlay stays for the next project, so only the current diagnostic is cleared.
-     */
-    handleRuntimeDisposed = () => {
-        this.unregisterEditors();
-        this.editorsReleased = true;
-        if (!this.controllerDisposed)
-            this.controller.clear();
-    };
-    handleProjectLoaded = () => {
-        if (this.editorsReleased) {
-            this.editorsReleased = false;
-            try {
-                this.unregisterSourceEditors = registerSourceEditors(this.scratch, sourceEditorDefinitions);
-                this.unregisterFixedInputEditors = registerFixedInputEditors(this.scratch, fixedInputEditorDefinitions);
-            }
-            catch (error) {
-                // The VM emits PROJECT_LOADED while it loads the project, so throwing here would fail that load.
-                this.unregisterEditors();
-                this.editorsReleased = true;
-                console.error('The editors were not registered again:', error);
-            }
-        }
-        if (!this.controllerDisposed)
-            this.controller.clear();
-    };
-    unregisterEditors() {
-        this.unregisterFixedInputEditors();
-        this.unregisterSourceEditors();
-    }
-    disposeController() {
-        if (this.controllerDisposed)
-            return;
-        this.controllerDisposed = true;
+        this.stopListening();
+        this.editors?.dispose();
         this.controller.dispose();
-    }
+    };
     toScratchBlock(block) {
         return {
             opcode: block.opcode,

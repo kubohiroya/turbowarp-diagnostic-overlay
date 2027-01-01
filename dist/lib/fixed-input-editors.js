@@ -25,36 +25,4 @@ export const fixedInputEditorDefinitions = [{
             }],
         validationContext: () => ({ consumerId: extensionConfig.id, nowMs: Date.now(), settings: null })
     }];
-/** Register metadata only; the GUI startup capability owns editor activation. */
-export function registerFixedInputEditors(scratch, definitions, runtimeOverride) {
-    const host = scratch;
-    const api = host.gui?.blockEditors;
-    if (!definitions.length || api?.apiVersion !== 1 || typeof api.registerFixedInputEditor !== 'function')
-        return () => { };
-    const runtime = runtimeOverride ?? host.vm?.runtime;
-    const removers = [];
-    let active = true;
-    const dispose = () => {
-        if (!active)
-            return;
-        active = false;
-        runtime?.off?.('RUNTIME_DISPOSED', dispose);
-        for (const remove of removers.splice(0).reverse())
-            remove();
-    };
-    try {
-        for (const definition of definitions) {
-            const remove = api.registerFixedInputEditor.call(api, definition);
-            if (typeof remove !== 'function')
-                throw new TypeError('Invalid fixed input registration disposer.');
-            removers.push(remove);
-        }
-        runtime?.on?.('RUNTIME_DISPOSED', dispose);
-    }
-    catch (error) {
-        dispose();
-        throw error;
-    }
-    return dispose;
-}
 //# sourceMappingURL=fixed-input-editors.js.map
