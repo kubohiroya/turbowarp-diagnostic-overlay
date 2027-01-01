@@ -222,3 +222,16 @@ describe('project reload', () => {
     for (const listeners of f.listeners.values()) expect(listeners.size).toBe(0);
   });
 });
+it('does not fail the project load when the editors cannot be registered again', () => {
+  const config: {failFixed?: boolean} = {};
+  const f = diagnosticOwner(config);const count = f.registered.length;
+  const emit = (event: string) => {for (const callback of [...f.listeners.get(event) ?? []]) callback();};
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    emit('RUNTIME_DISPOSED');config.failFixed = true;
+    expect(() => emit('PROJECT_LOADED')).not.toThrow();
+    expect(f.registered).toHaveLength(count);expect(error).toHaveBeenCalledTimes(1);
+    config.failFixed = false;emit('RUNTIME_DISPOSED');emit('PROJECT_LOADED');
+    expect(f.registered).toHaveLength(count * 2);
+  } finally {error.mockRestore();f.extension.dispose();}
+});
