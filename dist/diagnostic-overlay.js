@@ -3,7 +3,7 @@
 // Description: Render structured diagnostics as safe SVG overlays on the TurboWarp stage.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.11.7
+// Version: 0.11.8
 // Package: @kubohiroya/turbowarp-diagnostic-overlay
 // Repository: https://github.com/kubohiroya/turbowarp-diagnostic-overlay
 
@@ -9468,6 +9468,97 @@ function compileSchemaBundle(input) {
 		});
 	}
 }
+var numberToken = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/u;
+var invalidNumber = Object.freeze({
+	kind: "invalid",
+	code: "fixed-number-input-invalid"
+});
+/**
+* Parse a NEW numeric draft according to NP-finite-new-input-v1.
+* Never apply this to opening/no-op raw values or use it as an owner validator.
+* Keep the validated token so negative zero, precision and exponent spelling survive.
+*/
+function parseFixedNumberInput(input) {
+	if (typeof input === "number") {
+		if (!Number.isFinite(input)) return invalidNumber;
+		return Object.freeze({
+			kind: "valid",
+			token: Object.is(input, -0) ? "-0" : String(input),
+			value: input
+		});
+	}
+	if (typeof input !== "string") return invalidNumber;
+	const token = input.trim();
+	if (!numberToken.test(token)) return invalidNumber;
+	const value = Number(token);
+	return Number.isFinite(value) ? Object.freeze({
+		kind: "valid",
+		token,
+		value
+	}) : invalidNumber;
+}
+/** Reads a saved number. Spellings such as `001` are projections only; blank and nonfinite text throws. */
+function readFixedNumber(value) {
+	if (typeof value !== "string" && typeof value !== "number" || typeof value === "string" && value.trim() === "") throw new TypeError("Invalid numeric projection.");
+	const number = Number(value);
+	if (!Number.isFinite(number)) throw new TypeError("Invalid numeric projection.");
+	return number;
+}
+var validateCandidate = ({ argument, validate }, accepts) => (candidate, _context, snapshot) => {
+	try {
+		if (accepts(candidate) && (!validate || validate(candidate, snapshot))) return [];
+	} catch (_a) {}
+	return [{
+		path: argument,
+		message: "Check this value before saving."
+	}];
+};
+var labelled = ({ label }) => label === void 0 ? {} : { label };
+/** A number input: old spellings are shown, and only a strict new number is written. */
+function fixedNumberBinding(options) {
+	return {
+		argument: options.argument,
+		schemaBundle: options.schemaBundle,
+		control: {
+			kind: "number",
+			...labelled(options)
+		},
+		read: readFixedNumber,
+		encode(value) {
+			const parsed = parseFixedNumberInput(value);
+			if (parsed.kind !== "valid") throw new TypeError("Invalid new number.");
+			return parsed.token;
+		},
+		validateCandidate: validateCandidate(options, (candidate) => {
+			readFixedNumber(candidate);
+			return true;
+		})
+	};
+}
+/** A closed list of values. An unknown saved value is shown as it is until a choice replaces it. */
+function fixedChoiceBinding(options) {
+	const { choices, normalize = (value) => value } = options;
+	const known = (value) => choices.some((choice) => choice.value === value);
+	return {
+		argument: options.argument,
+		schemaBundle: options.schemaBundle,
+		control: {
+			kind: "enum",
+			...labelled(options),
+			choices
+		},
+		read(value) {
+			if (typeof value !== "string") throw new TypeError("Invalid string projection.");
+			const choice = normalize(value);
+			return known(choice) ? choice : value;
+		},
+		encode(value) {
+			if (typeof value !== "string" || !known(value)) throw new TypeError("Invalid new enum value.");
+			return value;
+		},
+		validateCandidate: validateCandidate(options, known)
+	};
+}
 var methods = {
 	fixedInputs: "registerFixedInputEditor",
 	schemaBundles: "registerSchemaBundle",
@@ -9560,6 +9651,106 @@ function registerBlockEditors(scratch, runtime, definitions) {
 	return registration && {
 		refresh: registration.refresh,
 		dispose: registration.dispose
+	};
+}
+var revision = "fixed-inputs-v1";
+var schemaPath = "schemas/block-editor-fixed-inputs.schema.json";
+var isNumeric = (schema) => schema.type === "number" || schema.type === "integer";
+function inBounds(schema, candidate) {
+	const number = readFixedNumber(candidate);
+	return (schema.type !== "integer" || Number.isInteger(number)) && (schema.minimum === void 0 || number >= schema.minimum) && (schema.maximum === void 0 || number <= schema.maximum) && (schema.exclusiveMinimum === void 0 || number > schema.exclusiveMinimum) && (!schema.enum || schema.enum.includes(number));
+}
+function schemaBundle(owner, opcode, argument, schema) {
+	const { repository } = owner;
+	const source = {
+		repository,
+		path: schemaPath,
+		symbol: `/$defs/${opcode}/properties/${argument}`
+	};
+	return {
+		identity: {
+			ownerId: repository,
+			contractId: `${opcode}.${argument}`,
+			revision,
+			variantId: "fixed"
+		},
+		dialect: "draft-07",
+		root: {
+			retrievalUri: `${owner.schemas.$id}?binding=${opcode}.${argument}`,
+			document: schema,
+			artifact: {
+				role: "canonical-schema",
+				source
+			}
+		},
+		resources: [],
+		provenance: {
+			canonicalSources: [
+				source,
+				{
+					repository,
+					path: "src/block-definitions.json"
+				},
+				{
+					repository,
+					path: "src/extension.ts",
+					symbol: opcode
+				}
+			],
+			generatedFiles: [],
+			referenceSchemas: [],
+			generationSources: []
+		}
+	};
+}
+function binding(owner, opcode, argument, schema) {
+	const { projectChoice = (_opcode, _argument, value) => value, validate = () => true } = owner;
+	const numeric = isNumeric(schema);
+	const options = {
+		argument,
+		schemaBundle: schemaBundle(owner, opcode, argument, schema),
+		validate: (candidate, snapshot) => (!numeric || inBounds(schema, candidate)) && validate(opcode, argument, candidate, snapshot)
+	};
+	return numeric ? fixedNumberBinding(options) : fixedChoiceBinding({
+		...options,
+		choices: schema.enum.map((value) => ({
+			value: String(value),
+			label: String(value)
+		})),
+		normalize: (value) => projectChoice(opcode, argument, value)
+	});
+}
+/**
+* Registers `definitions` again for each project, until disposed. An extension that does this itself
+* must stop, or its editors are registered twice. Returns `undefined` without GUI support.
+*/
+function registerFixedInputDefinitions(scratch, runtime, definitions) {
+	const registration = startRegistration(scratch, runtime, { fixedInputs: () => definitions });
+	return registration && registration.dispose;
+}
+/** Builds and registers the fixed-input editors of an extension from its ID, its schemas and its own rules. */
+function createFixedInputOwnerEditors(owner) {
+	const { extensionId, repository } = owner;
+	const options = () => Object.entries(owner.schemas.$defs).map(([opcode, { properties }]) => ({
+		apiVersion: 1,
+		extensionId,
+		editorId: `${extensionId}.fixed.${opcode}`,
+		opcodes: [`${extensionId}_${opcode}`],
+		contractId: `${repository}.${opcode}.fixed`,
+		contractRevision: revision,
+		validationContext: () => ({
+			consumerId: repository,
+			nowMs: 0,
+			settings: null
+		}),
+		bindings: Object.entries(properties).map(([argument, schema]) => binding(owner, opcode, argument, schema))
+	}));
+	return {
+		options,
+		register(scratch, runtime, visibleBlocks) {
+			const visible = new Set(visibleBlocks.map((block) => `${extensionId}_${(block || {}).opcode}`));
+			return registerFixedInputDefinitions(scratch, runtime, options().filter(({ opcodes }) => opcodes.some((opcode) => visible.has(opcode))));
+		}
 	};
 }
 var extensionConfig = {
@@ -9966,130 +10157,29 @@ var sourceEditorDefinitions = [{
 		settings: null
 	})
 }));
-var block_editor_fixed_inputs_schema_default = {
-	$schema: "https://json-schema.org/draft/2020-12/schema",
-	$id: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/block-editor-fixed-inputs.schema.json",
-	$defs: { "showDiagnostic": {
-		"type": "object",
-		"properties": { "SEVERITY": {
-			"type": "string",
-			"enum": [
-				"info",
-				"warning",
-				"error",
-				"fatal"
-			]
-		} },
-		"required": ["SEVERITY"],
-		"additionalProperties": true
-	} }
-};
-var source = {
-	repository: "turbowarp-diagnostic-overlay",
-	path: "schemas/block-editor-fixed-inputs.schema.json",
-	symbol: "#/$defs/showDiagnostic/properties/SEVERITY"
-};
-/** The on-disk owner Schema is canonical; this is its single-field projection. */
-var fixedInputSchemaBundle = {
-	identity: {
-		ownerId: "turbowarp-diagnostic-overlay",
-		contractId: "showDiagnostic.SEVERITY",
-		revision: "fixed-inputs-v1",
-		variantId: "default"
-	},
-	dialect: "2020-12",
-	root: {
-		retrievalUri: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/showDiagnostic-SEVERITY.schema.json",
-		document: block_editor_fixed_inputs_schema_default.$defs.showDiagnostic.properties.SEVERITY,
-		artifact: {
-			role: "canonical-schema",
-			source
-		}
-	},
-	resources: [],
-	provenance: {
-		canonicalSources: [source, {
-			repository: "turbowarp-diagnostic-overlay",
-			path: "src/extension.ts",
-			symbol: "severity"
-		}],
-		generatedFiles: [{
-			repository: "turbowarp-diagnostic-overlay",
-			path: "docs/schemas/block-editor-fixed-inputs.schema.json"
-		}, {
-			repository: "turbowarp-diagnostic-overlay",
-			path: "dist/schemas/block-editor-fixed-inputs.schema.json"
-		}],
-		referenceSchemas: [],
-		generationSources: [{
-			repository: "turbowarp-diagnostic-overlay",
-			path: "scripts/generate-fixed-input-docs.mjs"
-		}, {
-			repository: "turbowarp-diagnostic-overlay",
-			path: "scripts/copy-editor-schema.mjs"
-		}]
-	}
-};
-var choices = [
-	"info",
-	"warning",
-	"error",
-	"fatal"
-];
-var fixedInputEditorDefinitions = [{
-	apiVersion: 1,
+var fixedInputEditorDefinitions = createFixedInputOwnerEditors({
 	extensionId: extensionConfig.id,
-	editorId: "showDiagnostic-fixed-inputs",
-	opcodes: [`${extensionConfig.id}_showDiagnostic`],
-	contractId: "turbowarp-diagnostic-overlay:showDiagnostic.SEVERITY",
-	contractRevision: "fixed-inputs-v1",
-	bindings: [{
-		argument: "SEVERITY",
-		schemaBundle: fixedInputSchemaBundle,
-		control: {
-			kind: "enum",
-			label: "SEVERITY",
-			choices: [
-				{
-					"value": "info",
-					"label": "info"
-				},
-				{
-					"value": "warning",
-					"label": "warning"
-				},
-				{
-					"value": "error",
-					"label": "error"
-				},
-				{
-					"value": "fatal",
-					"label": "fatal"
-				}
-			]
-		},
-		read(value) {
-			if (typeof value !== "string") throw new TypeError("Expected a literal enum value.");
-			const normalized = value.trim().toLowerCase();
-			return choices.includes(normalized) ? normalized : value;
-		},
-		encode(value) {
-			if (typeof value !== "string" || !choices.includes(value)) throw new TypeError("Unsupported severity.");
-			return value;
-		},
-		validateCandidate(value) {
-			return typeof value === "string" && choices.includes(value.trim().toLowerCase()) ? [] : [{
-				path: "/inputs/SEVERITY",
-				message: "Unsupported diagnostic severity."
-			}];
-		}
-	}],
-	validationContext: () => ({
-		consumerId: extensionConfig.id,
-		nowMs: Date.now(),
-		settings: null
-	})
-}];
+	repository: "turbowarp-diagnostic-overlay",
+	schemas: {
+		$schema: "https://json-schema.org/draft/2020-12/schema",
+		$id: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/block-editor-fixed-inputs.schema.json",
+		$defs: { "showDiagnostic": {
+			"type": "object",
+			"properties": { "SEVERITY": {
+				"type": "string",
+				"enum": [
+					"info",
+					"warning",
+					"error",
+					"fatal"
+				]
+			} },
+			"required": ["SEVERITY"],
+			"additionalProperties": true
+		} }
+	},
+	projectChoice: (_opcode, _argument, value) => value.trim().toLowerCase()
+}).options();
 var block_definitions_default = {
 	extensionName: "Diagnostic Overlay",
 	menus: { "severityMenu": { "acceptReporters": true } },
