@@ -2,6 +2,12 @@
 
 このプロジェクトの注目すべき変更を記録します。形式は[Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)に基づき、[Semantic Versioning](https://semver.org/lang/ja/)に従います。
 
+## [0.11.7] - 2027-01-01
+
+### Changed
+
+- 編集画面の登録、読み直し、解除を `@kubohiroya/turbowarp-extension-data-editor` の `registerBlockEditors` に任せ、拡張ごとの複製を外した。ブロックの動作は変わらない。切り戻しは `@kubohiroya/turbowarp-diagnostic-overlay@0.11.6` に固定。
+
 ## [0.11.6] - 2027-01-02
 
 ### Fixed

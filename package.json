@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-diagnostic-overlay",
-  "version": "0.11.6",
+  "version": "0.11.7",
   "description": "Render structured diagnostics as safe SVG overlays on the TurboWarp stage.",
   "keywords": [
     "turbowarp",
@@ -102,7 +102,8 @@
     "react-dom": "18.3.1"
   },
   "dependencies": {
-    "@kubohiroya/turbowarp-extension-data-editor": "^0.11.5"
+    "@kubohiroya/turbowarp-extension-data-editor": "^0.13.9",
+    "@kubohiroya/turbowarp-runtime-adapter": "^0.7.2"
   },
   "gitHead": "f5d15bcc0d3b23517359a789b644599dfba4397f",
   "x-turbowarp-source": {

@@ -38,31 +38,4 @@ export function sourceBinding(argument, bundle, read, check = read, format = 'js
         }
     };
 }
-/** The optional capability keeps legacy hosts and the startup flag safely inactive. */
-export function registerSourceEditors(scratch, definitions) {
-    const host = scratch;
-    const api = host.gui?.blockEditors;
-    if (api?.apiVersion !== 1 || typeof api.registerSourceEditor !== 'function')
-        return () => { };
-    const removers = [];
-    let active = true;
-    const dispose = () => {
-        if (!active)
-            return;
-        active = false;
-        host.vm?.runtime?.off?.('RUNTIME_DISPOSED', dispose);
-        for (const remove of removers.splice(0).reverse())
-            remove();
-    };
-    try {
-        for (const definition of definitions)
-            removers.push(api.registerSourceEditor.call(api, definition));
-        host.vm?.runtime?.on?.('RUNTIME_DISPOSED', dispose);
-    }
-    catch (error) {
-        dispose();
-        throw error;
-    }
-    return dispose;
-}
 //# sourceMappingURL=source-editor.js.map

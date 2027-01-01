@@ -2,7 +2,7 @@ import {createBlockEditorService} from '@kubohiroya/turbowarp-extension-data-edi
 import type {BlockEditorHost, BlockSnapshot, JsonObject, LiteralArgumentChange} from '@kubohiroya/turbowarp-extension-data-editor';
 import {describe, expect, it} from 'vitest';
 import {sourceEditorDefinitions} from '../src/editor-schema.js';
-import {registerSourceEditors} from '../src/source-editor.js';
+import {registerBlockEditors} from '@kubohiroya/turbowarp-extension-data-editor';
 const context = {consumerId: 'regression', nowMs: 1, settings: null};
 describe('source form contracts', () => {
  it('matches existing owner acceptance without replacing raw values', () => {
@@ -42,22 +42,6 @@ const valid = ['{"severity":" WARNING ","code":" X ","message":" keep ","source"
    expect(() => binding.decode(source)).toThrow();
   }
  });
- it('registers only on the optional capability and unregisters once on disposal', () => {
-  expect(() => registerSourceEditors({}, sourceEditorDefinitions)()).not.toThrow();
-  let staleRegistrations = 0;
-  registerSourceEditors({gui: {blockEditors: {apiVersion: 2, registerSourceEditor() {staleRegistrations++; return () => {};}}}}, sourceEditorDefinitions)();
-  expect(staleRegistrations).toBe(0);
-  let registrations = 0, removals = 0;
-  const listeners = new Map<string, () => void>();
-  const scratch = {gui: {blockEditors: {apiVersion: 1, registerSourceEditor() {registrations++; return () => {removals++;};}}},
-   vm: {runtime: {on(event: string, callback: () => void) {listeners.set(event, callback);}, off(event: string) {listeners.delete(event);}}}};
-  const dispose = registerSourceEditors(scratch, sourceEditorDefinitions);
-  expect(registrations).toBe(sourceEditorDefinitions.length);
-  listeners.get('RUNTIME_DISPOSED')!();
-  dispose();
-  expect(removals).toBe(registrations);
-  expect(listeners.size).toBe(0);
- });
 });
 
 describe('prepared source service integration', () => {
@@ -65,7 +49,7 @@ describe('prepared source service integration', () => {
   const definition = sourceEditorDefinitions[0]!;
   const input: Record<string, string> = {DIAGNOSTIC: '{ "severity":" WARNING ", "code":"X", "message":"old", "keep":[1,1] }'};
   const service = createBlockEditorService();
-  const remove = registerSourceEditors({gui: {blockEditors: service.api}}, [definition]);
+  const {dispose: remove} = registerBlockEditors({gui: {blockEditors: service.api}}, undefined, {sourceEditors: () => [definition]})!;
   const reference = {targetId: 'sprite', blockId: 'block'};
   const snapshot: BlockSnapshot = {...reference, opcode: definition.opcodes[0]!, revision: '1',
    arguments: Object.fromEntries(Object.entries(input).map(([argument, value]) => [argument, {kind: 'literal' as const, value}]))};
@@ -75,13 +59,13 @@ describe('prepared source service integration', () => {
  }
  it('registers every target opcode with the actual prepared service', () => {
   const service = createBlockEditorService();
-  const remove = registerSourceEditors({gui: {blockEditors: service.api}}, sourceEditorDefinitions);
+  const {dispose: remove} = registerBlockEditors({gui: {blockEditors: service.api}}, undefined, {sourceEditors: () => sourceEditorDefinitions})!;
   for (const definition of sourceEditorDefinitions) for (const opcode of definition.opcodes) {
    expect(service.registry.resolve(opcode)?.editableArguments).toEqual(definition.bindings.map(binding => binding.argument));
   }
   remove();
   for (const definition of sourceEditorDefinitions) for (const opcode of definition.opcodes) expect(service.registry.resolve(opcode)).toBeUndefined();
-  const removeAgain = registerSourceEditors({gui: {blockEditors: service.api}}, sourceEditorDefinitions);
+  const {dispose: removeAgain} = registerBlockEditors({gui: {blockEditors: service.api}}, undefined, {sourceEditors: () => sourceEditorDefinitions})!;
   for (const definition of sourceEditorDefinitions) for (const opcode of definition.opcodes) expect(service.registry.resolve(opcode)).toBeDefined();
   removeAgain();
  });
