@@ -2,6 +2,12 @@
 
 このプロジェクトの注目すべき変更を記録します。形式は[Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)に基づき、[Semantic Versioning](https://semver.org/lang/ja/)に従います。
 
+## [0.11.8] - 2027-01-02
+
+### Changed
+
+- 重大度の編集画面の定義を `@kubohiroya/turbowarp-extension-data-editor` の `createFixedInputOwnerEditors` から作り、複製を外した。ブロックと保存される値は変わらない。切り戻しは `@kubohiroya/turbowarp-diagnostic-overlay@0.11.7` に固定。
+
 ## [0.11.7] - 2027-01-01
 
 ### Changed

@@ -7,9 +7,9 @@ import {createFixedInputEditor, EditorRegistry, registerBlockEditors} from '@kub
 import type {BlockEditorHost, FixedBlockSnapshot, FixedInputDraft, JsonObject, JsonValue, LiteralArgumentChange} from '@kubohiroya/turbowarp-extension-data-editor';
 import {compileSchemaBundle} from '@kubohiroya/turbowarp-extension-data-editor/schema';
 import {fixedInputEditorDefinitions} from '../src/fixed-input-editors.js';
-import {fixedInputSchemaBundle} from '../src/fixed-input-schema.js';
 
 const options = fixedInputEditorDefinitions[0]!;
+const fixedInputSchemaBundle = options.bindings[0]!.schemaBundle;
 const argument = 'SEVERITY';
 const opening = 'error';
 const retainedArguments: Record<string, string> = {"CODE": "  C-keep  ", "MESSAGE": "  keep message\n "};
