@@ -3,7 +3,7 @@
 // Description: Render structured diagnostics as safe SVG overlays on the TurboWarp stage.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.11.5
+// Version: 0.11.6
 // Package: @kubohiroya/turbowarp-diagnostic-overlay
 // Repository: https://github.com/kubohiroya/turbowarp-diagnostic-overlay
 
