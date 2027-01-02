@@ -2,12 +2,38 @@
   "schemaVersion": 1,
   "productName": "TurboWarp-Diagnostic-Overlay",
   "packageType": "extension-composition",
+  "author": {
+    "name": "Hiroya Kubo",
+    "email": "hiroya@cuc.ac.jp",
+    "url": "https://github.com/kubohiroya"
+  },
+  "repository": "kubohiroya/turbowarp-diagnostic-overlay",
   "licensePolicy": "mpl-2.0",
-  "packageManager": "pnpm",
-  "homepage": "pages",
+  "canonicalReadme": "README.md",
+  "localizedReadmes": {
+    "ja": "README.ja.md"
+  },
+  "readme": {
+    "headings": {
+      "What it does": false,
+      "Requirements and safety": false,
+      "Block reference": "Blocks"
+    }
+  },
+  "packageManager": "pnpm@12.31.0",
   "node": {
     "minimum": "24"
   },
+  "requiredFiles": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "migrationChecklist": [
+    "Keep the extension ID and the block opcodes that saved projects use.",
+    "Run pnpm run check before publishing generated artifacts."
+  ],
+  "homepage": "pages",
   "extension": {
     "id": "kubohiroyadiagnosticoverlay",
     "standaloneBundle": "dist/diagnostic-overlay.js",
