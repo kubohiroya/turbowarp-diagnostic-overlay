@@ -3,7 +3,7 @@
 // Description: Render structured diagnostics as safe SVG overlays on the TurboWarp stage.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.11.8
+// Version: 0.11.9
 // Package: @kubohiroya/turbowarp-diagnostic-overlay
 // Repository: https://github.com/kubohiroya/turbowarp-diagnostic-overlay
 
@@ -53,6 +53,7 @@ var __toCommonJS = (mod) => __hasOwnProp.call(mod, "module.exports") ? mod["modu
 function requireUnsandboxed({ extensions }, { name, unsandboxed }) {
 	if (unsandboxed && !extensions.unsandboxed) throw new Error(`${name} must run unsandboxed. When TurboWarp asks to load it, choose to run it without the sandbox.`);
 }
+var isJapanese = ({ translate }) => /^ja(?:-|$)/i.test(translate?.language ?? "");
 /** Listens until the returned function is called. Does nothing without a runtime. */
 function listen(runtime, listeners) {
 	for (const [event, listener] of Object.entries(listeners)) runtime?.on?.(event, listener);
@@ -9513,7 +9514,10 @@ var validateCandidate = ({ argument, validate }, accepts) => (candidate, _contex
 		message: "Check this value before saving."
 	}];
 };
-var labelled = ({ label }) => label === void 0 ? {} : { label };
+var labelled = ({ label, help }) => ({
+	...label === void 0 ? {} : { label },
+	...help === void 0 ? {} : { help }
+});
 /** A number input: old spellings are shown, and only a strict new number is written. */
 function fixedNumberBinding(options) {
 	return {
@@ -9704,11 +9708,15 @@ function schemaBundle(owner, opcode, argument, schema) {
 	};
 }
 function binding(owner, opcode, argument, schema) {
+	var _a, _b;
 	const { projectChoice = (_opcode, _argument, value) => value, validate = () => true } = owner;
+	const { label, help } = (_b = (_a = owner.describe) === null || _a === void 0 ? void 0 : _a.call(owner, opcode, argument)) !== null && _b !== void 0 ? _b : {};
 	const numeric = isNumeric(schema);
 	const options = {
 		argument,
 		schemaBundle: schemaBundle(owner, opcode, argument, schema),
+		...label === void 0 ? {} : { label },
+		...help === void 0 ? {} : { help },
 		validate: (candidate, snapshot) => (!numeric || inBounds(schema, candidate)) && validate(opcode, argument, candidate, snapshot)
 	};
 	return numeric ? fixedNumberBinding(options) : fixedChoiceBinding({
@@ -10157,28 +10165,30 @@ var sourceEditorDefinitions = [{
 		settings: null
 	})
 }));
-var fixedInputEditorDefinitions = createFixedInputOwnerEditors({
+var block_editor_fixed_inputs_schema_default = {
+	$schema: "https://json-schema.org/draft/2020-12/schema",
+	$id: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/block-editor-fixed-inputs.schema.json",
+	$defs: { "showDiagnostic": {
+		"type": "object",
+		"properties": { "SEVERITY": {
+			"type": "string",
+			"enum": [
+				"info",
+				"warning",
+				"error",
+				"fatal"
+			]
+		} },
+		"required": ["SEVERITY"],
+		"additionalProperties": true
+	} }
+};
+var createFixedInputEditorDefinitions = (japanese) => createFixedInputOwnerEditors({
 	extensionId: extensionConfig.id,
 	repository: "turbowarp-diagnostic-overlay",
-	schemas: {
-		$schema: "https://json-schema.org/draft/2020-12/schema",
-		$id: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/block-editor-fixed-inputs.schema.json",
-		$defs: { "showDiagnostic": {
-			"type": "object",
-			"properties": { "SEVERITY": {
-				"type": "string",
-				"enum": [
-					"info",
-					"warning",
-					"error",
-					"fatal"
-				]
-			} },
-			"required": ["SEVERITY"],
-			"additionalProperties": true
-		} }
-	},
-	projectChoice: (_opcode, _argument, value) => value.trim().toLowerCase()
+	schemas: block_editor_fixed_inputs_schema_default,
+	projectChoice: (_opcode, _argument, value) => value.trim().toLowerCase(),
+	describe: () => ({ label: japanese ? "重大度" : "Severity" })
 }).options();
 var block_definitions_default = {
 	extensionName: "Diagnostic Overlay",
@@ -10275,7 +10285,7 @@ var DiagnosticOverlayExtension = class {
 		this.controller = controller;
 		const runtime = scratch.vm.runtime;
 		this.editors = registerBlockEditors(scratch, runtime, {
-			fixedInputs: () => fixedInputEditorDefinitions,
+			fixedInputs: () => createFixedInputEditorDefinitions(isJapanese(scratch)),
 			sourceEditors: () => sourceEditorDefinitions
 		});
 		const clear = () => this.controller.clear();

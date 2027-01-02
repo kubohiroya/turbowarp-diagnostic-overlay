@@ -1,7 +1,7 @@
 import { registerBlockEditors } from '@kubohiroya/turbowarp-extension-data-editor';
-import { listen } from '@kubohiroya/turbowarp-runtime-adapter/extension';
+import { isJapanese, listen } from '@kubohiroya/turbowarp-runtime-adapter/extension';
 import { sourceEditorDefinitions } from './editor-schema.js';
-import { fixedInputEditorDefinitions } from './fixed-input-editors.js';
+import { createFixedInputEditorDefinitions } from './fixed-input-editors.js';
 import definitions from './block-definitions.json' with { type: 'json' };
 import { extensionConfig } from './config.js';
 import { parseDiagnosticJson } from './diagnostic.js';
@@ -17,7 +17,7 @@ export class DiagnosticOverlayExtension {
         this.controller = controller;
         const runtime = scratch.vm.runtime;
         this.editors = registerBlockEditors(scratch, runtime, {
-            fixedInputs: () => fixedInputEditorDefinitions,
+            fixedInputs: () => createFixedInputEditorDefinitions(isJapanese(scratch)),
             sourceEditors: () => sourceEditorDefinitions
         });
         // The stage overlay stays for the next project, so only the current diagnostic is cleared.
