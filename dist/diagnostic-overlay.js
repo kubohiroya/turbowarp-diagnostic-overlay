@@ -3,7 +3,7 @@
 // Description: Render structured diagnostics as safe SVG overlays on the TurboWarp stage.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.11.10
+// Version: 0.11.11
 // Package: @kubohiroya/turbowarp-diagnostic-overlay
 // Repository: https://github.com/kubohiroya/turbowarp-diagnostic-overlay
 
@@ -9761,16 +9761,6 @@ function createFixedInputOwnerEditors(owner) {
 		}
 	};
 }
-var extensionConfig = {
-	id: "kubohiroyadiagnosticoverlay",
-	slug: "diagnostic-overlay",
-	name: "Diagnostic Overlay",
-	description: "Render structured diagnostics as safe SVG overlays on the TurboWarp stage.",
-	author: "Hiroya Kubo",
-	license: "MPL-2.0",
-	unsandboxed: true,
-	blockIconURI: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iNiIgeT0iMTIiIHdpZHRoPSIzMiIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRDOTdGRiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTMwIDE2bDExIDIwSDE5eiIgZmlsbD0iI0ZGQUIxOSIvPjxwYXRoIGQ9Ik0zMCAyNHY1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjMzIiByPSIxLjciIGZpbGw9IiNmZmYiLz48L3N2Zz4="
-};
 function deepFreeze(value) {
 	if (value !== null && typeof value === "object") {
 		Object.values(value).forEach(deepFreeze);
@@ -9887,7 +9877,8 @@ function validateSchemaInput(compiled, data, options) {
 		return ownerFailure(scope, "owner-result-invalid");
 	}
 }
-function canonicalBundle(ownerId, contractId, document, ownerSource) {
+/** Describes a 2020-12 schema that an extension keeps in `schemas/`. */
+function extensionSchemaBundle({ ownerId, contractId, document, ownerSource }) {
 	const source = {
 		repository: ownerId,
 		path: `schemas/${contractId}.schema.json`
@@ -9901,7 +9892,7 @@ function canonicalBundle(ownerId, contractId, document, ownerSource) {
 		},
 		dialect: "2020-12",
 		root: {
-			retrievalUri: `https://kubohiroya.github.io/${ownerId}/schemas/${contractId}.schema.json`,
+			retrievalUri: `https://kubohiroya.github.io/${ownerId}/${source.path}`,
 			document,
 			artifact: {
 				role: "canonical-schema",
@@ -9920,24 +9911,28 @@ function canonicalBundle(ownerId, contractId, document, ownerSource) {
 		}
 	};
 }
-function sourceBinding(argument, bundle, read, check = read, format = "json", uiSchema) {
-	const compiled = compileSchemaBundle(bundle);
+/**
+* A source argument of one format: it must be readable, fit the schema and pass the extension's own
+* check. What the extension throws never reaches the diagnostics.
+*/
+function sourceTextBinding(options) {
+	const { argument, schemaBundle, read, check = read, format = "json", uiSchema } = options;
+	const compiled = compileSchemaBundle(schemaBundle);
+	const variantId = "default";
 	return {
 		argument,
 		variants: [{
-			variantId: "default",
+			variantId,
 			format,
-			schemaBundle: bundle,
+			schemaBundle,
 			...uiSchema ? { uiSchema } : {}
 		}],
-		decode(source) {
-			return {
-				source,
-				format,
-				variantId: "default",
-				data: read(source)
-			};
-		},
+		decode: (source) => ({
+			source,
+			format,
+			variantId,
+			data: read(source)
+		}),
 		validateSource(source, context) {
 			if (compiled.kind !== "compiled") return {
 				source,
@@ -9959,7 +9954,7 @@ function sourceBinding(argument, bundle, read, check = read, format = "json", ui
 									kind: "valid",
 									issues: []
 								};
-							} catch {
+							} catch (_a) {
 								return {
 									kind: "invalid",
 									issues: [{
@@ -9971,7 +9966,7 @@ function sourceBinding(argument, bundle, read, check = read, format = "json", ui
 						}
 					})
 				};
-			} catch {
+			} catch (_a) {
 				return {
 					source,
 					result: {
@@ -9983,6 +9978,16 @@ function sourceBinding(argument, bundle, read, check = read, format = "json", ui
 		}
 	};
 }
+var extensionConfig = {
+	id: "kubohiroyadiagnosticoverlay",
+	slug: "diagnostic-overlay",
+	name: "Diagnostic Overlay",
+	description: "Render structured diagnostics as safe SVG overlays on the TurboWarp stage.",
+	author: "Hiroya Kubo",
+	license: "MPL-2.0",
+	unsandboxed: true,
+	blockIconURI: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iNiIgeT0iMTIiIHdpZHRoPSIzMiIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRDOTdGRiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTMwIDE2bDExIDIwSDE5eiIgZmlsbD0iI0ZGQUIxOSIvPjxwYXRoIGQ9Ik0zMCAyNHY1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjMzIiByPSIxLjciIGZpbGw9IiNmZmYiLz48L3N2Zz4="
+};
 var diagnostic_schema_default = {
 	$schema: "https://json-schema.org/draft/2020-12/schema",
 	$id: "https://kubohiroya.github.io/turbowarp-diagnostic-overlay/schemas/diagnostic.schema.json",
@@ -10144,15 +10149,26 @@ function isRecord(value) {
 var sourceEditorDefinitions = [{
 	editorId: "diagnostic-source",
 	opcodes: ["showDiagnosticJson", "diagnosticSvg"],
-	bindings: [sourceBinding("DIAGNOSTIC", canonicalBundle("turbowarp-diagnostic-overlay", "diagnostic", diagnostic_schema_default, {
-		path: "src/diagnostic.ts",
-		symbol: "parseDiagnosticJson"
-	}), JSON.parse, parseDiagnosticJson, "json", { severity: { "ui:enum": [
-		"info",
-		"warning",
-		"error",
-		"fatal"
-	] } })]
+	bindings: [sourceTextBinding({
+		argument: "DIAGNOSTIC",
+		schemaBundle: extensionSchemaBundle({
+			ownerId: "turbowarp-diagnostic-overlay",
+			contractId: "diagnostic",
+			document: diagnostic_schema_default,
+			ownerSource: {
+				path: "src/diagnostic.ts",
+				symbol: "parseDiagnosticJson"
+			}
+		}),
+		read: JSON.parse,
+		check: parseDiagnosticJson,
+		uiSchema: { severity: { "ui:enum": [
+			"info",
+			"warning",
+			"error",
+			"fatal"
+		] } }
+	})]
 }].map(({ editorId, opcodes, bindings }) => ({
 	apiVersion: 1,
 	extensionId: extensionConfig.id,

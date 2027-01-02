@@ -2,6 +2,12 @@
 
 このプロジェクトの注目すべき変更を記録します。形式は[Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)に基づき、[Semantic Versioning](https://semver.org/lang/ja/)に従います。
 
+## [0.11.11] - 2027-01-02
+
+### Changed
+
+- 診断 JSON の編集画面を `@kubohiroya/turbowarp-extension-data-editor` の `sourceTextBinding` と `extensionSchemaBundle` から作り、複製を外した。ブロックと保存される値は変わらない。切り戻しは `@kubohiroya/turbowarp-diagnostic-overlay@0.11.10` に固定。
+
 ## [0.11.10] - 2027-01-02
 
 ### Changed
