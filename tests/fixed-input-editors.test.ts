@@ -6,8 +6,9 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {createFixedInputEditor, EditorRegistry, registerBlockEditors} from '@kubohiroya/turbowarp-extension-data-editor';
 import type {BlockEditorHost, FixedBlockSnapshot, FixedInputDraft, JsonObject, JsonValue, LiteralArgumentChange} from '@kubohiroya/turbowarp-extension-data-editor';
 import {compileSchemaBundle} from '@kubohiroya/turbowarp-extension-data-editor/schema';
-import {fixedInputEditorDefinitions} from '../src/fixed-input-editors.js';
+import {createFixedInputEditorDefinitions} from '../src/fixed-input-editors.js';
 
+const fixedInputEditorDefinitions = createFixedInputEditorDefinitions(false);
 const options = fixedInputEditorDefinitions[0]!;
 const fixedInputSchemaBundle = options.bindings[0]!.schemaBundle;
 const argument = 'SEVERITY';
@@ -122,7 +123,7 @@ function diagnosticOwner(config: {failFixed?: boolean; failSource?: boolean; fai
 describe('real Diagnostic owner metadata and parity', () => {
   it('registers metadata once without displaying a diagnostic or changing getInfo', () => {
     const f = diagnosticOwner();const before = f.extension.getInfo();expect(f.extension.getInfo()).toEqual(before);
-    expect(f.registered).toEqual(fixedInputEditorDefinitions);expect(f.show).not.toHaveBeenCalled();
+    expect(JSON.stringify(f.registered)).toBe(JSON.stringify(fixedInputEditorDefinitions));expect(f.show).not.toHaveBeenCalled();
     expect((before.menus as {severityMenu: {acceptReporters: boolean; items: string[]}}).severityMenu)
       .toEqual({acceptReporters: true, items: ['info', 'warning', 'error', 'fatal']});
     for (const callback of [...f.listeners.get('RUNTIME_DISPOSED')!]) callback();
@@ -201,4 +202,11 @@ it('does not fail the project load when the editors cannot be registered again',
     config.failFixed = false;emit('RUNTIME_DISPOSED');emit('PROJECT_LOADED');
     expect(f.registered).toHaveLength(count * 2);
   } finally {error.mockRestore();f.extension.dispose();}
+});
+
+it('names the severity in the editor language and keeps its choices', () => {
+  const control = (japanese: boolean) => createFixedInputEditorDefinitions(japanese)[0]!.bindings[0]!.control!;
+  expect(control(true).label).toBe('重大度');
+  expect(control(false).label).toBe('Severity');
+  expect(control(true).choices).toEqual(control(false).choices);
 });

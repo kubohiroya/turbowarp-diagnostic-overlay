@@ -2,6 +2,12 @@
 
 このプロジェクトの注目すべき変更を記録します。形式は[Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)に基づき、[Semantic Versioning](https://semver.org/lang/ja/)に従います。
 
+## [0.11.9] - 2027-01-02
+
+### Changed
+
+- 編集画面で、`SEVERITY` の代わりに「重大度」（英語では Severity）と表示する。ブロックと保存される値は変わらない。切り戻しは `@kubohiroya/turbowarp-diagnostic-overlay@0.11.8` に固定。
+
 ## [0.11.8] - 2027-01-02
 
 ### Changed
